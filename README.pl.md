@@ -31,4 +31,9 @@ Mody są sprawdzane na wersji GOG 1.1.33502. Instalator szuka też gry ze Steama
 - `build.ps1`: buduje stronę i `release/SilksongMody.exe`.
 - `testy/menedzer.ps1`: instalacja, aktualizacja, usuwanie i awarie (brak internetu, uszkodzone pobieranie, uruchomiona gra, brak gry) na atrapie gry.
 
+## Autorzy
+
+* **PikselYT:** pomysł, decyzje o wyglądzie i działaniu, sprawdzanie w grze.
+* **Claude (AI firmy Anthropic):** instalator, strona i testy automatyczne oraz kod modów.
+
 Projekt fanowski, niezwiązany z Team Cherry.

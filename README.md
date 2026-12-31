@@ -31,4 +31,9 @@ Stats, Quality of Life and Boss Rematch follow the language of the game. The mod
 - `build.ps1`: builds the page and `release/SilksongMody.exe`.
 - `testy/menedzer.ps1`: install, update, remove and failures (no internet, a broken download, the game running, no game found) on a dummy game.
 
+## Authors
+
+* **PikselYT:** the idea, decisions about how it looks and works, testing in the game.
+* **Claude (AI by Anthropic):** installer, website and automated tests, and the code of the mods.
+
 A fan project, not affiliated with Team Cherry.
