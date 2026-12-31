@@ -6,6 +6,7 @@ param(
     [string]$Zainstaluj = "", [string]$Usun = "", [switch]$Lista,
     [string]$Katalog = "",   # katalog z dysku zamiast ze strony (testy)
     [string]$Paczki = "",    # wydania z folderu na dysku zamiast z GitHuba (testy)
+    [string]$Serwer = "",    # adres zamiast GitHuba i strony (testy)
     [switch]$TylkoFunkcje
 )
 $ErrorActionPreference = "Stop"
@@ -15,15 +16,20 @@ $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $Here "wspolne.ps1")
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $Agent = @{ "User-Agent" = "silksong-mody" }
-$KatalogAdres = "https://pikselyt.github.io/silksong-mody/mody.json"
+$KatalogAdres = if ($Serwer) { "$Serwer/mody.json" } else { "https://pikselyt.github.io/silksong-mody/mody.json" }
+$WydaniaAdres = if ($Serwer) { $Serwer } else { "https://github.com" }
 
 # Zastępuje wersję z wspolne.ps1: błąd ma wrócić do okna, a nie zamknąć program.
 function Fail([string]$msg) { throw $msg }
 
 # Tekst moda z katalogu w wybranym języku. Bez tłumaczenia zostaje polski.
 function Get-Text($m, [string]$pole) { if (-not $Polski -and $m.en -and $m.en.$pole) { $m.en.$pole } else { $m.$pole } }
-# Mody dla graczy innego języka (np. spolszczenie w angielskim oknie) idą na koniec listy.
-function Get-Mods { $moj = if ($Polski) { "pl" } else { "en" }; @($Mod.mody | Where-Object { -not $_.jezyk -or $_.jezyk -eq $moj }) + @($Mod.mody | Where-Object { $_.jezyk -and $_.jezyk -ne $moj }) }
+# Kolejność: najpierw mody dla gracza tego języka, potem dla innego (np. spolszczenie w angielskim oknie), na końcu zapowiedzi.
+function Get-Mods {
+    $moj = if ($Polski) { "pl" } else { "en" }
+    $wydane = @($Mod.mody | Where-Object { -not $_.zapowiedz })
+    @($wydane | Where-Object { -not $_.jezyk -or $_.jezyk -eq $moj }) + @($wydane | Where-Object { $_.jezyk -and $_.jezyk -ne $moj }) + @($Mod.mody | Where-Object { $_.zapowiedz })
+}
 
 # Nazwy z katalogu trafiają do ścieżek i adresów, więc przechodzą tylko w znanej postaci.
 function Assert-Catalog($k) {
@@ -34,16 +40,36 @@ function Assert-Catalog($k) {
     return $k
 }
 
+# Pobiera tekst albo plik. Kod 0 to brak połączenia, inny niż 200 to odmowa serwera.
+# Chwilowe zerwanie połączenia zdarza się na GitHubie naprawdę, więc szybka porażka dostaje drugą próbę.
+function Get-Web([string]$url, [string]$to = "") {
+    foreach ($proba in 1, 2) {
+        $czas = [Diagnostics.Stopwatch]::StartNew()
+        try {
+            if ($to) { Invoke-WebRequest -Uri $url -OutFile $to -UseBasicParsing -Headers $Agent -TimeoutSec 60; return @{ Kod = 200 } }
+            $r = Invoke-WebRequest -Uri $url -UseBasicParsing -Headers $Agent -TimeoutSec 10
+            return @{ Kod = 200; Tekst = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) }
+        } catch {
+            $r = $_.Exception.Response
+            # niezamknięta odpowiedź blokuje jedno z dwóch połączeń do serwera
+            if ($r) { $kod = [int]$r.StatusCode; $r.Close(); return @{ Kod = $kod } }
+        }
+        if ($proba -eq 2 -or $czas.Elapsed.TotalSeconds -gt 5) { return @{ Kod = 0 } }
+        Start-Sleep -Milliseconds 800
+    }
+}
+function Get-WebError([int]$kod) {
+    if ($kod) { (T "GitHub odpowiedział błędem $kod. Spróbuj za kilka minut." "GitHub returned error $kod. Try again in a few minutes.") }
+    else { (T "Brak połączenia z GitHubem. Sprawdź internet i spróbuj ponownie." "Could not connect to GitHub. Check your internet connection and try again.") }
+}
+
 function Get-Catalog {
     $local = if ($Katalog) { $Katalog } else { Join-Path $Here "mody.json" }
     $bundled = Assert-Catalog ([IO.File]::ReadAllText($local, [Text.Encoding]::UTF8) | ConvertFrom-Json)
     if ($Katalog) { return $bundled }
-    try {
-        $web = New-Object Net.WebClient
-        $web.Encoding = [Text.Encoding]::UTF8
-        $web.Headers.Add("User-Agent", "silksong-mody")
-        $online = $web.DownloadString($KatalogAdres) | ConvertFrom-Json
-    } catch { return $bundled }   # strona nie odpowiada: wystarczy lista dołączona do instalatora
+    $web = Get-Web $KatalogAdres
+    $online = if ($web.Kod -eq 200) { try { $web.Tekst | ConvertFrom-Json } catch { $null } }
+    if (-not $online -or -not $online.mody) { return $bundled }   # strona nie odpowiada: wystarczy lista dołączona do instalatora
     # Ze strony bierzemy tylko listę modów. Dane gry i sumę BepInEx ma dołączony plik.
     [void](Assert-Catalog $online)
     $bundled.mody = $online.mody
@@ -58,30 +84,34 @@ function Get-InstalledVersion([string]$game, $m) {
     try { return [version](([Diagnostics.FileVersionInfo]::GetVersionInfo($dll).ProductVersion -split '[+-]')[0]) } catch { return [version]"0.0" }
 }
 
-# Zwraca najnowsze wydanie albo $null, gdy mod nie ma jeszcze publicznego wydania.
+# Zwraca najnowsze wydanie, $null (mod nie ma publicznego wydania) albo obiekt z polem Blad, gdy nie da się sprawdzić.
+# Wersję i sumę podaje SHA256SUMS.txt z wydania. Nie pytamy api.github.com: tam jest limit 60 zapytań na godzinę z jednego adresu.
+$script:Wydania = @{}
 function Get-Release($m) {
-    $pattern = '^' + [regex]::Escape($m.folder) + '-(\d+(\.\d+)+)-sam-plugin\.zip$'
+    if ($m.zapowiedz) { return $null }
+    if ($script:Wydania.ContainsKey($m.id)) { return $script:Wydania[$m.id] }
     if ($Paczki) {
-        $dir = Join-Path $Paczki $m.folder
-        if (-not (Test-Path -LiteralPath $dir)) { return $null }
-        $assets = @(Get-ChildItem -LiteralPath $dir -File | ForEach-Object { [pscustomobject]@{ name = $_.Name; browser_download_url = $_.FullName } })
+        $adres = Join-Path $Paczki $m.folder
+        $sumy = Join-Path $adres "SHA256SUMS.txt"
+        $web = if (Test-Path -LiteralPath $sumy) { @{ Kod = 200; Tekst = [IO.File]::ReadAllText($sumy) } } else { @{ Kod = 404 } }
     } else {
-        try { $assets = @((Invoke-RestMethod -Uri "https://api.github.com/repos/$($m.repo)/releases/latest" -UseBasicParsing -Headers $Agent -TimeoutSec 20).assets) }
-        catch {
-            if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) { return $null }
-            throw (T "Nie udało się połączyć z GitHubem. Sprawdź internet i spróbuj później. ($($_.Exception.Message))" "Could not connect to GitHub. Check your internet connection and try later. ($($_.Exception.Message))")
-        }
+        $adres = "$WydaniaAdres/$($m.repo)/releases/latest/download"
+        $web = Get-Web "$adres/SHA256SUMS.txt"
     }
-    $zip = $assets | Where-Object { $_.name -match $pattern } | Sort-Object { [version]([regex]::Match($_.name, $pattern).Groups[1].Value) } | Select-Object -Last 1
-    $sums = $assets | Where-Object { $_.name -eq "SHA256SUMS.txt" } | Select-Object -First 1
-    if (-not $zip -or -not $sums) { return $null }
-    return [pscustomobject]@{ Wersja = [version]([regex]::Match($zip.name, $pattern).Groups[1].Value); Zip = $zip; Sumy = $sums }
+    if ($web.Kod -notin 200, 404) { return [pscustomobject]@{ Wersja = $null; Blad = $web.Kod } }
+    $wzor = '(?m)^([0-9a-f]{64}) \*(' + [regex]::Escape($m.folder) + '-(\d+(?:\.\d+){1,3})-sam-plugin\.zip)\r?$'
+    $wynik = [regex]::Matches([string]$web.Tekst, $wzor) | ForEach-Object {
+        [pscustomobject]@{ Wersja = [version]$_.Groups[3].Value; Plik = $_.Groups[2].Value; Suma = $_.Groups[1].Value; Adres = $adres; Blad = $null }
+    } | Sort-Object Wersja | Select-Object -Last 1
+    $script:Wydania[$m.id] = $wynik
+    return $wynik
 }
 
-function Get-Asset($asset, [string]$dir) {
-    $to = Join-Path $dir $asset.name
-    if ($Paczki) { Copy-Item -LiteralPath $asset.browser_download_url $to }
-    else { Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $to -UseBasicParsing -Headers $Agent }
+function Get-Package($r, [string]$dir) {
+    $to = Join-Path $dir $r.Plik
+    if ($Paczki) { Copy-Item -LiteralPath (Join-Path $r.Adres $r.Plik) $to; return $to }
+    $web = Get-Web "$($r.Adres)/$($r.Plik)" $to
+    if ($web.Kod -ne 200) { throw (Get-WebError $web.Kod) }
     return $to
 }
 
@@ -104,13 +134,15 @@ function Install-Mods([string]$game, $mods, [scriptblock]$say = { param($t) Writ
         $ready = @(foreach ($m in $mods) {
             & $say "$(T "Pobieram" "Downloading"): $(Get-Text $m nazwa)"
             $r = Get-Release $m
+            if ($r -and $null -ne $r.Blad) { throw (Get-WebError $r.Blad) }
             if (-not $r) { throw (T "Mod '$($m.nazwa)' nie ma jeszcze publicznego wydania." "'$(Get-Text $m nazwa)' has no public release yet.") }
+            # Po nieudanym pobraniu następna próba ma od nowa sprawdzić wydanie, bo mogło się właśnie zmienić.
+            $script:Wydania.Remove($m.id)
             $dir = Join-Path $work $m.folder
             New-Item -ItemType Directory -Force $dir | Out-Null
-            $zip = Get-Asset $r.Zip $dir
-            $line = [IO.File]::ReadAllLines((Get-Asset $r.Sumy $dir)) | Where-Object { $_.EndsWith("*$($r.Zip.name)") } | Select-Object -First 1
-            $expected = if ($line) { ($line -split '\s+')[0].ToLower() }
-            if (-not $expected -or (Get-Sha256 $zip) -ne $expected) { throw (T "Suma kontrolna moda '$($m.nazwa)' się nie zgadza. Nic nie zostało zmienione, spróbuj ponownie." "The checksum of '$(Get-Text $m nazwa)' does not match. Nothing was changed, try again.") }
+            $zip = Get-Package $r $dir
+            if ((Get-Sha256 $zip) -ne $r.Suma) { throw (T "Suma kontrolna moda '$($m.nazwa)' się nie zgadza. Nic nie zostało zmienione, spróbuj ponownie." "The checksum of '$(Get-Text $m nazwa)' does not match. Nothing was changed, try again.") }
+            $script:Wydania[$m.id] = $r
             [pscustomobject]@{ M = $m; Zip = $zip; Wersja = $r.Wersja }
         })
         Assert-GameClosed
@@ -132,7 +164,11 @@ function Remove-Mods([string]$game, $mods, [scriptblock]$say = { param($t) Write
     try {
         foreach ($m in $mods) {
             & $say "$(T "Usuwam" "Removing"): $(Get-Text $m nazwa)"
-            foreach ($p in (Join-Path $plugins $m.folder), (Join-Path $bep "config\$($m.id).cfg")) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force } }
+            $p = Join-Path $plugins $m.folder
+            if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force }
+            # <id>.cfg to ustawienia, <id>.* to inne pliki moda, np. rekordy walk
+            $config = Join-Path $bep "config"
+            if (Test-Path -LiteralPath $config) { Get-ChildItem -LiteralPath $config -File -Force | Where-Object { $_.Name.StartsWith("$($m.id).", [StringComparison]::OrdinalIgnoreCase) } | Remove-Item -Force }
         }
         $menuCfg = Join-Path $bep "config\$($Mod.menu.id).cfg"
         $menu = (Test-Path -LiteralPath $plugins) -and (Get-ChildItem -LiteralPath $plugins -Recurse -Filter "PikselytMenu.dll" | Select-Object -First 1)
@@ -168,7 +204,8 @@ try {
     if ($Lista -or -not ($Usun -or $Zainstaluj)) {
         foreach ($m in Get-Mods) {
             $i = Get-InstalledVersion $game $m; $r = Get-Release $m
-            Write-Host ((T "{0} | w grze: {1} | wydanie: {2}" "{0} | installed: {1} | release: {2}") -f (Get-Text $m nazwa), $(if ($i) { $i } else { T "brak" "none" }), $(if ($r) { $r.Wersja } else { T "brak" "none" }))
+            $w = if ($m.zapowiedz) { T "w przygotowaniu" "coming soon" } elseif (-not $r) { T "brak" "none" } elseif ($null -ne $r.Blad) { T "nie udało się sprawdzić" "could not check" } else { $r.Wersja }
+            Write-Host ((T "{0} | w grze: {1} | wydanie: {2}" "{0} | installed: {1} | release: {2}") -f (Get-Text $m nazwa), $(if ($i) { $i } else { T "brak" "none" }), $w)
         }
     }
     Write-Host (T "Gotowe." "Done.") -ForegroundColor Green

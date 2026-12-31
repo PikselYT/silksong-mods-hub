@@ -8,6 +8,11 @@ using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
+[assembly: AssemblyTitle("Silksong Mods")]
+[assembly: AssemblyProduct("Silksong Mods")]
+[assembly: AssemblyCompany("PikselYT")]
+[assembly: AssemblyVersion("1.0.0.0")]
+
 static class Instalator
 {
     [STAThread]

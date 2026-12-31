@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Silksong Mods</title>
-<meta name="description" content="Mods for Hollow Knight: Silksong in one installer. Tick what you want in the game.">
+<meta name="description" content="Four mods for Hollow Knight: Silksong and one installer: enemy stats, quality of life, boss rematches and a Polish translation.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PikselYT">
+<meta property="og:title" content="Silksong Mods">
+<meta property="og:description" content="Four mods for Hollow Knight: Silksong and one installer: enemy stats, quality of life, boss rematches and a Polish translation.">
+<meta property="og:url" content="https://pikselyt.github.io/silksong-mody/">
+<meta property="og:image" content="https://pikselyt.github.io/silksong-mody/img/og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d10">
+<link rel="icon" href="img/ikona.svg" type="image/svg+xml">
+<link rel="canonical" href="https://pikselyt.github.io/silksong-mody/">
 <link rel="alternate" hreflang="en" href="https://pikselyt.github.io/silksong-mody/">
 <link rel="alternate" hreflang="pl" href="https://pikselyt.github.io/silksong-mody/pl/">
 <script>
@@ -16,6 +29,7 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -29,25 +43,41 @@
     <p class="lead">One installer. Tick what you want in the game.</p>
     <div class="lista" role="group" aria-label="Mods">
       <button class="poz" type="button" data-mod="SilksongStats"><svg aria-hidden="true"><use href="#grot"/></svg><span>Stats</span><svg aria-hidden="true"><use href="#grot"/></svg></button>
+      <button class="poz" type="button" data-mod="SilksongQol"><svg aria-hidden="true"><use href="#grot"/></svg><span>Quality of Life</span><svg aria-hidden="true"><use href="#grot"/></svg></button>
       <button class="poz" type="button" data-mod="SilksongPL"><svg aria-hidden="true"><use href="#grot"/></svg><span>Polish Translation</span><svg aria-hidden="true"><use href="#grot"/></svg></button>
+      <button class="poz" type="button" data-mod="SilksongBosses"><svg aria-hidden="true"><use href="#grot"/></svg><span>Boss Rematch<small>coming soon</small></span><svg aria-hidden="true"><use href="#grot"/></svg></button>
     </div>
     <p class="akcja"><a class="btn" href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">Download installer</a></p>
-    <p class="drobne">Windows, GOG and Steam, under 1 MB. It downloads only the mods you tick.</p>
+    <p class="drobne">For Windows, under 1 MB. It finds the GOG and Steam versions and downloads only the mods you tick.</p>
   </div>
   <div class="prawa">
-    <article class="mod" id="SilksongStats" aria-label="Stats">
+    <article class="mod" id="SilksongStats" aria-labelledby="t-SilksongStats">
+      <h2 id="t-SilksongStats">Stats</h2>
       <img class="duzy" src="img/st-boss-en.jpg" alt="Boss health bar with its name at the top of the screen" width="1600" height="900">
-      <div class="pod">
-        <div><p>A health bar above the enemy you hit, a wide boss bar with its name, and damage in the inventory at every upgrade level. Each part has its own switch.</p><p><a href="https://github.com/PikselYT/silksong-stats">More about Stats</a></p></div>
-        <div class="miniatury"><button type="button" aria-label="Boss health bar with its name at the top of the screen" aria-pressed="true"><img src="img/st-boss-en.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Health bar above an enemy that was hit" aria-pressed="false"><img src="img/st-cios.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Thread Storm damage in the inventory, per hit and total" aria-pressed="false"><img src="img/st-ekwipunek-en.jpg" alt="" width="112" height="63"></button></div>
-      </div>
+      <div class="pasek"><p class="podpis" aria-hidden="true">Boss health bar with its name at the top of the screen</p><div class="miniatury"><button type="button" aria-label="Boss health bar with its name at the top of the screen" aria-pressed="true"><img src="img/st-boss-en.jpg" alt="" width="112" height="63" loading="lazy"></button><button type="button" aria-label="Health bar above an enemy that was hit" aria-pressed="false"><img src="img/st-cios.jpg" alt="" width="112" height="63" loading="lazy"></button><button type="button" aria-label="Thread Storm damage in the inventory, per hit and total" aria-pressed="false"><img src="img/st-ekwipunek-en.jpg" alt="" width="112" height="63" loading="lazy"></button></div></div>
+      <p class="opis">A health bar above the enemy you hit, a wide boss bar with its name, and damage in the inventory at every upgrade level. Each part has its own switch.</p>
+      <p class="linki"><a href="https://pikselyt.github.io/silksong-stats/">Stats page</a><a href="https://github.com/PikselYT/silksong-stats/releases/latest">Download only this mod</a></p>
     </article>
-    <article class="mod" id="SilksongPL" aria-label="Polish Translation">
-      <img class="duzy" src="img/pl-dialog.jpg" alt="Talking to the Ferry Mistress in Polish" width="1600" height="900">
-      <div class="pod">
-        <div><p>Dialogue, quests, map and menus in Polish. The F3 key switches between Polish and the original even in the middle of a conversation, and proper names can stay original.</p><p><a href="https://pikselyt.github.io/silksong-po-polsku/">More about Polish Translation</a></p></div>
-        <div class="miniatury"><button type="button" aria-label="Talking to the Ferry Mistress in Polish" aria-pressed="true"><img src="img/pl-dialog.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Gurly, the bartender from Sea of Sorrow, speaking Polish" aria-pressed="false"><img src="img/pl-dodatek.jpg" alt="" width="112" height="63"></button></div>
-      </div>
+    <article class="mod" id="SilksongQol" aria-labelledby="t-SilksongQol">
+      <h2 id="t-SilksongQol">Quality of Life</h2>
+      <img class="duzy" src="img/qol-lawka.jpg" alt="Hornet at the bench that Return to Bench takes you to" width="1600" height="900" loading="lazy">
+      <div class="pasek"><p class="podpis" aria-hidden="true">Hornet at the bench that Return to Bench takes you to</p><div class="miniatury"><button type="button" aria-label="Hornet at the bench that Return to Bench takes you to" aria-pressed="true"><img src="img/qol-lawka.jpg" alt="" width="112" height="63" loading="lazy"></button><button type="button" aria-label="Three tool loadouts on the crest screen" aria-pressed="false"><img src="img/qol-zestawy-en.jpg" alt="" width="112" height="63" loading="lazy"></button><button type="button" aria-label="Map: threads over finished rooms, a diamond where something is still lying" aria-pressed="false"><img src="img/qol-mapa.jpg" alt="" width="112" height="63" loading="lazy"></button><button type="button" aria-label="Return to Bench in the pause menu" aria-pressed="false"><img src="img/qol-pauza-en.jpg" alt="" width="112" height="63" loading="lazy"></button></div></div>
+      <p class="opis">Return to your last bench from the pause menu and keep three tool loadouts for each save. Off until you turn them on: fast dialogue, a quicker beginning, and map marks, which can give away hiding places.</p>
+      <p class="linki"><a href="https://pikselyt.github.io/silksong-qol/">Quality of Life page</a><a href="https://github.com/PikselYT/silksong-qol/releases/latest">Download only this mod</a></p>
+    </article>
+    <article class="mod" id="SilksongPL" aria-labelledby="t-SilksongPL">
+      <h2 id="t-SilksongPL">Polish Translation</h2>
+      <img class="duzy" src="img/pl-dialog.jpg" alt="Talking to the Ferry Mistress in Polish" width="1600" height="900" loading="lazy">
+      <div class="pasek"><p class="podpis" aria-hidden="true">Talking to the Ferry Mistress in Polish</p><div class="miniatury"><button type="button" aria-label="Talking to the Ferry Mistress in Polish" aria-pressed="true"><img src="img/pl-dialog.jpg" alt="" width="112" height="63" loading="lazy"></button><button type="button" aria-label="Gurly, the bartender from Sea of Sorrow, speaking Polish" aria-pressed="false"><img src="img/pl-dodatek.jpg" alt="" width="112" height="63" loading="lazy"></button></div></div>
+      <p class="opis">Dialogue, quests, map and menus in Polish. The F3 key switches between Polish and the original even in the middle of a conversation, and proper names can stay original.</p>
+      <p class="linki"><a href="https://pikselyt.github.io/silksong-po-polsku/">Polish Translation page</a><a href="https://github.com/PikselYT/silksong-po-polsku/releases/latest">Download only this mod</a></p>
+    </article>
+    <article class="mod" id="SilksongBosses" aria-labelledby="t-SilksongBosses">
+      <h2 id="t-SilksongBosses">Boss Rematch<small>coming soon</small></h2>
+      <img class="duzy" src="img/boss-walka-en.jpg" alt="Fighting Sister Splinter, with the time and no-hit status at the bottom" width="1600" height="900" loading="lazy">
+      <div class="pasek"><p class="podpis" aria-hidden="true">Fighting Sister Splinter, with the time and no-hit status at the bottom</p><div class="miniatury"><button type="button" aria-label="Fighting Sister Splinter, with the time and no-hit status at the bottom" aria-pressed="true"><img src="img/boss-walka-en.jpg" alt="" width="112" height="63" loading="lazy"></button><button type="button" aria-label="Choosing a boss: portraits on the left, description and results on the right" aria-pressed="false"><img src="img/boss-lista-en.jpg" alt="" width="112" height="63" loading="lazy"></button></div></div>
+      <p class="opis">At a bench, pick the portrait of a boss you have beaten, set its health and damage, and fight it again. The mod times the fight and checks whether you took a hit. The prototype has three bosses: Sister Splinter, Broodmother and Cogwork Dancers.</p>
+      <p class="linki">Not released yet, it will appear in the same installer. <a href="https://pikselyt.github.io/silksong-boss-rematch/">Boss Rematch page</a></p>
     </article>
   </div>
 </main>
@@ -58,15 +88,15 @@
     <dl>
       <dt>Install</dt><dd>Tick the mods and press the button. The installer finds the game on its own.</dd>
       <dt>Update</dt><dd>Open the same file again. It shows which mods have a newer version and keeps your settings.</dd>
-      <dt>Remove</dt><dd>Untick a mod. After the last one, the game is back to how it was before.</dd>
+      <dt>Remove</dt><dd>Untick a mod and it goes away with its settings. After the last one, the game is back to how it was before.</dd>
     </dl>
-    <p class="drobne">On first launch Windows shows a blue window, because the file has no paid signature: choose “More info”, then “Run anyway”. Close the game first.</p>
+    <p class="drobne">Close the game before installing. On first launch Windows shows a blue window, because the file has no paid signature: choose “More info”, then “Run anyway”.</p>
   </div>
-  <img src="img/okno-en.png" alt="Installer window with a list of mods to tick and a single button" width="1251" height="962">
+  <img src="img/okno-en.png" alt="Installer window with a list of mods to tick and a single button" width="1251" height="1263" loading="lazy">
 </section>
 
 <footer>
-  <p>The mods do not replace game files. Their options are in the Mods tab, in the main menu and the pause menu.</p>
+  <p>The mods do not replace game files. Their options are in the Mods tab, in the main menu and the pause menu. Tested on the GOG version 1.1.33502.</p>
   <p class="linki"><a href="https://github.com/PikselYT/silksong-mody">Installer source</a><a href="https://github.com/PikselYT/silksong-mody/issues">Report a bug</a></p>
   <p>A fan project, not affiliated with Team Cherry. Hollow Knight: Silksong is the property of Team Cherry.</p>
 </footer>

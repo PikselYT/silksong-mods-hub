@@ -1,8 +1,8 @@
 # Mody do Silksonga
 
-[English](README.md)
+[English](README.md) | [Strona](https://pikselyt.github.io/silksong-mody/pl/)
 
-Jeden instalator do modów PikselYT do Hollow Knight: Silksong. Zaznaczasz, co chcesz mieć w grze, i klikasz jeden przycisk.
+Jeden instalator do modów PikselYT do Hollow Knight: Silksong. [Pobierz go](https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe), zaznacz, co chcesz mieć w grze, i kliknij jeden przycisk.
 
 ![Okno instalatora](docs/img/okno-pl.png)
 
@@ -16,8 +16,12 @@ Działa na Windowsie. Mody nie podmieniają plików gry, a ich opcje są w grze 
 
 | Mod | Co robi | Repo |
 |---|---|---|
-| Spolszczenie | cała gra i dodatek Sea of Sorrow po polsku | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
-| Statystyki | zdrowie przeciwników i bossów, obrażenia broni i umiejętności | [silksong-stats](https://github.com/PikselYT/silksong-stats) |
+| [Spolszczenie](https://pikselyt.github.io/silksong-po-polsku/) | cała gra i dodatek Sea of Sorrow po polsku | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
+| [Statystyki](https://pikselyt.github.io/silksong-stats/pl/) | zdrowie przeciwników i bossów, obrażenia broni i umiejętności | [silksong-stats](https://github.com/PikselYT/silksong-stats) |
+| [Wygoda](https://pikselyt.github.io/silksong-qol/pl/) | powrót do ławki, zestawy narzędzi, szybkie dialogi, szybszy początek, znaki na mapie | [silksong-qol](https://github.com/PikselYT/silksong-qol) |
+| [Walki z bossami](https://pikselyt.github.io/silksong-boss-rematch/pl/) (w przygotowaniu) | powtórka walki z pokonanym bossem: czas, walka bez trafienia, zdrowie i obrażenia bossa do wyboru | [silksong-boss-rematch](https://github.com/PikselYT/silksong-boss-rematch) |
+
+Mody są sprawdzane na wersji GOG 1.1.33502. Instalator szuka też gry ze Steama, ale tego jeszcze nie sprawdzono.
 
 ## Dla programistów
 
@@ -25,6 +29,6 @@ Działa na Windowsie. Mody nie podmieniają plików gry, a ich opcje są w grze 
 - `instalator/`: `menedzer.ps1` pobiera, sprawdza sumy SHA-256, instaluje i usuwa; `okno.ps1` to okno; `Instalator.cs` pakuje całość w `.exe`.
 - `strona/szablon.html`: wzór strony z tekstami `[[polski||angielski]]`. Przy budowaniu powstają z niego `docs/index.html` (po angielsku) i `docs/pl/index.html` (po polsku).
 - `build.ps1`: buduje stronę i `release/SilksongMody.exe`.
-- `testy/menedzer.ps1`: instalacja, aktualizacja i usuwanie na atrapie gry.
+- `testy/menedzer.ps1`: instalacja, aktualizacja, usuwanie i awarie (brak internetu, uszkodzone pobieranie, uruchomiona gra, brak gry) na atrapie gry.
 
 Projekt fanowski, niezwiązany z Team Cherry.

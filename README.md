@@ -1,8 +1,8 @@
 # Silksong Mods
 
-[Polski](README.pl.md)
+[Polski](README.pl.md) | [Website](https://pikselyt.github.io/silksong-mody/)
 
-One installer for PikselYT mods for Hollow Knight: Silksong. Tick what you want in the game and press one button.
+One installer for PikselYT mods for Hollow Knight: Silksong. [Download it](https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe), tick what you want in the game and press one button.
 
 ![Installer window](docs/img/okno-en.png)
 
@@ -16,8 +16,12 @@ Works on Windows. The mods do not replace game files, and their options are in t
 
 | Mod | What it does | Repo |
 |---|---|---|
-| Stats | enemy and boss health, weapon and skill damage; in every language of the game and in Polish | [silksong-stats](https://github.com/PikselYT/silksong-stats) |
-| Polish Translation | the whole game and Sea of Sorrow in Polish | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
+| [Stats](https://pikselyt.github.io/silksong-stats/) | enemy and boss health, weapon and skill damage | [silksong-stats](https://github.com/PikselYT/silksong-stats) |
+| [Quality of Life](https://pikselyt.github.io/silksong-qol/) | Return to Bench, tool loadouts, fast dialogue, a quicker beginning, map marks | [silksong-qol](https://github.com/PikselYT/silksong-qol) |
+| [Polish Translation](https://pikselyt.github.io/silksong-po-polsku/) | the whole game and Sea of Sorrow in Polish | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
+| [Boss Rematch](https://pikselyt.github.io/silksong-boss-rematch/) (coming soon) | fight a beaten boss again, with a timer, a no-hit check, and boss health and damage to choose | [silksong-boss-rematch](https://github.com/PikselYT/silksong-boss-rematch) |
+
+Stats, Quality of Life and Boss Rematch follow the language of the game. The mods are tested on the GOG version 1.1.33502. The installer also looks for the Steam version, but that has not been tested yet.
 
 ## For developers
 
@@ -25,6 +29,6 @@ Works on Windows. The mods do not replace game files, and their options are in t
 - `instalator/`: `menedzer.ps1` downloads, checks SHA-256 sums, installs and removes; `okno.ps1` is the window; `Instalator.cs` packs it all into an `.exe`.
 - `strona/szablon.html`: page template with `[[Polish||English]]` texts. The build makes `docs/index.html` (English) and `docs/pl/index.html` (Polish) from it.
 - `build.ps1`: builds the page and `release/SilksongMody.exe`.
-- `testy/menedzer.ps1`: install, update and remove on a dummy game.
+- `testy/menedzer.ps1`: install, update, remove and failures (no internet, a broken download, the game running, no game found) on a dummy game.
 
 A fan project, not affiliated with Team Cherry.

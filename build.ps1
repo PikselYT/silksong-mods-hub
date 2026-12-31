@@ -17,21 +17,31 @@ foreach ($j in "en", "pl") {
     $baza = if ($j -eq "pl") { "../" } else { "" }
     $numer = if ($j -eq "pl") { 1 } else { 2 }
     function Tekst($o, [string]$pole) { ConvertTo-Html5 $(if ($j -eq "en") { $o.en.$pole } else { $o.$pole }) }
-    $kolejne = @($K.mody | Where-Object { -not $_.jezyk -or $_.jezyk -eq $j }) + @($K.mody | Where-Object { $_.jezyk -and $_.jezyk -ne $j })
-    $lista = foreach ($m in $kolejne) { "      <button class=`"poz`" type=`"button`" data-mod=`"$($m.folder)`">$grot<span>$(Tekst $m nazwa)</span>$grot</button>" }
+    # kolejność jak w oknie instalatora: mody w języku strony, potem dla innego języka, na końcu zapowiedzi
+    $wydane = @($K.mody | Where-Object { -not $_.zapowiedz })
+    $kolejne = @($wydane | Where-Object { -not $_.jezyk -or $_.jezyk -eq $j }) + @($wydane | Where-Object { $_.jezyk -and $_.jezyk -ne $j }) + @($K.mody | Where-Object { $_.zapowiedz })
+    $wkrotce = "<small>$(if ($j -eq "pl") { "w przygotowaniu" } else { "coming soon" })</small>"
+    $lista = foreach ($m in $kolejne) { "      <button class=`"poz`" type=`"button`" data-mod=`"$($m.folder)`">$grot<span>$(Tekst $m nazwa)$(if ($m.zapowiedz) { $wkrotce })</span>$grot</button>" }
     $mody = foreach ($m in $kolejne) {
+        if (-not $m.zapowiedz -and -not $m.strona) { throw "Brakuje adresu strony moda: $($m.nazwa)" }
         $z = @($m.zrzuty | ForEach-Object { [pscustomobject]@{ Plik = $(if ($j -eq "en" -and $_.plikEn) { $_.plikEn } else { $_.plik }); Opis = ConvertTo-Html5 $(if ($j -eq "en") { $_.en } else { $_.opis }) } })
         foreach ($x in $z) { if (-not $x.Opis -or -not (Test-Path "$root\docs\img\$($x.Plik)")) { throw "Brakuje zrzutu albo opisu: $($x.Plik) ($j)" } }
-        $mini = for ($i = 0; $i -lt $z.Count; $i++) { "<button type=`"button`" aria-label=`"$($z[$i].Opis)`" aria-pressed=`"$(([string]($i -eq 0)).ToLower())`"><img src=`"${baza}img/$($z[$i].Plik)`" alt=`"`" width=`"112`" height=`"63`"></button>" }
-        $wiecej = if ($m.strona) { $m.strona } else { "https://github.com/$($m.repo)" }
-        $link = if ($j -eq "pl") { "Więcej o modzie $(Tekst $m nazwa)" } else { "More about $(Tekst $m nazwa)" }
+        $mini = for ($i = 0; $i -lt $z.Count; $i++) { "<button type=`"button`" aria-label=`"$($z[$i].Opis)`" aria-pressed=`"$(([string]($i -eq 0)).ToLower())`"><img src=`"${baza}img/$($z[$i].Plik)`" alt=`"`" width=`"112`" height=`"63`" loading=`"lazy`"></button>" }
+        $nazwa = Tekst $m nazwa
+        $strona = if ($j -eq "en" -and $m.en.strona) { $m.en.strona } else { $m.strona }
+        $linki = if ($m.zapowiedz) {
+                $link = if ($strona) { "<a href=`"$strona`">$(if ($j -eq "pl") { "Strona moda: $nazwa" } else { "$nazwa page" })</a>" }
+                "$(if ($j -eq "pl") { "Jeszcze nie wydany, pojawi się w tym samym instalatorze." } else { "Not released yet, it will appear in the same installer." }) $link".Trim()
+            }
+            elseif ($j -eq "pl") { "<a href=`"$strona`">Strona moda: $nazwa</a><a href=`"https://github.com/$($m.repo)/releases/latest`">Pobierz tylko ten mod</a>" }
+            else { "<a href=`"$strona`">$nazwa page</a><a href=`"https://github.com/$($m.repo)/releases/latest`">Download only this mod</a>" }
         @"
-    <article class="mod" id="$($m.folder)" aria-label="$(Tekst $m nazwa)">
-      <img class="duzy" src="${baza}img/$($z[0].Plik)" alt="$($z[0].Opis)" width="1600" height="900">
-      <div class="pod">
-        <div><p>$(Tekst $m opis)</p><p><a href="$wiecej">$link</a></p></div>
-        <div class="miniatury">$($mini -join '')</div>
-      </div>
+    <article class="mod" id="$($m.folder)" aria-labelledby="t-$($m.folder)">
+      <h2 id="t-$($m.folder)">$nazwa$(if ($m.zapowiedz) { $wkrotce })</h2>
+      <img class="duzy" src="${baza}img/$($z[0].Plik)" alt="$($z[0].Opis)" width="1600" height="900"$(if ($m -ne $kolejne[0]) { ' loading="lazy"' })>
+      <div class="pasek"><p class="podpis" aria-hidden="true">$($z[0].Opis)</p><div class="miniatury">$($mini -join '')</div></div>
+      <p class="opis">$(Tekst $m opis)</p>
+      <p class="linki">$linki</p>
     </article>
 "@
     }
@@ -50,13 +60,13 @@ if ((Get-Sha256 $bep) -ne $K.bepinex.sha256) { throw "Zła suma kontrolna BepInE
 $zip = "$root\build\paczka.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 $z = [IO.Compression.ZipFile]::Open($zip, 'Create')
-foreach ($f in "$root\instalator\wspolne.ps1", "$root\instalator\menedzer.ps1", "$root\instalator\okno.ps1", "$root\docs\mody.json", "$root\LICENSE", "$root\THIRD-PARTY-NOTICES.md", $bep) {
+foreach ($f in "$root\instalator\wspolne.ps1", "$root\instalator\menedzer.ps1", "$root\instalator\okno.ps1", "$root\instalator\ikona.ico", "$root\docs\mody.json", "$root\LICENSE", "$root\THIRD-PARTY-NOTICES.md", $bep) {
     [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $f, (Split-Path -Leaf $f))
 }
 $z.Dispose()
 $exe = "$root\release\SilksongMody.exe"
 $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /target:winexe /optimize+ /codepage:65001 "/out:$exe" "/resource:$zip,paczka.zip" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Windows.Forms.dll "$root\instalator\Instalator.cs"
+& $csc /nologo /target:winexe /optimize+ /codepage:65001 "/win32icon:$root\instalator\ikona.ico" "/out:$exe" "/resource:$zip,paczka.zip" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Windows.Forms.dll "$root\instalator\Instalator.cs"
 if ($LASTEXITCODE -ne 0) { throw "kompilacja instalatora nie powiodła się" }
 $suma = "{0} *SilksongMody.exe" -f (Get-Sha256 $exe)
 [IO.File]::WriteAllText("$root\release\SHA256SUMS.txt", "$suma`n", $utf8)

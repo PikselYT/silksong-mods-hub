@@ -17,11 +17,12 @@ a{color:var(--dzwon)}
 .jezyki a[aria-current]{color:var(--kosc);border-color:var(--dzwon)}
 h1{font-size:clamp(2.4rem,4vw,3.5rem)}
 .lead{margin:1rem auto 0;max-width:26ch;font-size:1.45rem;line-height:1.3;color:var(--kosc2)}
-.lista{margin:2.4rem 0;display:grid;gap:.4rem}
+.lista{margin:2rem 0;display:grid;gap:.2rem}
 .poz{display:grid;grid-template-columns:3rem 1fr 3rem;align-items:center;width:100%;min-height:3.6rem;background:none;border:0;padding:.3rem 0;color:var(--kosc2);font:500 1.75rem/1.2 var(--tytul);cursor:pointer}
 .poz svg{width:3rem;height:1.5rem;fill:var(--kosc);opacity:0;transition:opacity .15s,transform .15s}
 .poz svg:first-child{transform:translateX(-.6rem)}
 .poz svg:last-child{transform:translateX(.6rem) scaleX(-1)}
+.poz small,.mod h2 small{display:block;font:400 1.08rem/1.3 var(--tekst);letter-spacing:0;color:var(--dzwon)}
 .poz:hover{color:var(--kosc)}
 .poz[aria-pressed=true]{color:var(--kosc)}
 .poz[aria-pressed=true] svg{opacity:1}
@@ -32,14 +33,20 @@ h1{font-size:clamp(2.4rem,4vw,3.5rem)}
 .btn:hover{background:#fff}
 .drobne{color:var(--kosc2);font-size:1.08rem;line-height:1.45;margin:1.1rem auto 0;max-width:52ch}
 
+.mod h2{margin-bottom:1.1rem}
 .mod+.mod{margin-top:4rem}
 .js .mod{margin:0}
-.js .mod[hidden]{display:none}
+/* Na szerokim ekranie widać jeden mod naraz, a jego nazwa jest już na liście obok. */
+@media (min-width:1101px){
+  .js .mod:not(.widoczny){display:none}
+  .js .mod h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+}
 .duzy{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#03080a;border:1px solid var(--linia)}
-.pod{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;align-items:start;margin-top:1.2rem}
-.pod p{margin:0;max-width:62ch}
-.pod p+p{margin-top:.5rem}
-.miniatury{display:flex;gap:.6rem}
+.pasek{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem 2rem;margin-top:.9rem}
+.podpis{margin:0;color:var(--kosc2);font-size:1.08rem;line-height:1.35}
+.opis{margin:1rem 0 0;max-width:68ch}
+.mod .linki{margin:.6rem 0 0}
+.miniatury{display:flex;flex:none;gap:.6rem}
 .miniatury button{padding:0;border:1px solid var(--linia);background:none;cursor:pointer;line-height:0;opacity:.6}
 .miniatury button:hover,.miniatury button[aria-pressed=true]{opacity:1;border-color:var(--kosc)}
 .miniatury img{width:7rem;height:auto;aspect-ratio:16/9;object-fit:cover}
@@ -56,12 +63,23 @@ footer{border-top:1px solid var(--linia);padding:2rem clamp(1.25rem,5vw,5rem) 2.
 footer p{margin:0 0 .5rem;max-width:80ch}
 .linki{display:flex;flex-wrap:wrap;gap:.4rem 1.8rem}
 
-@media (max-width:900px){
+@media (max-width:1100px){
   .menu,.instalator{grid-template-columns:minmax(0,1fr)}
-  .menu{min-height:0;gap:2.2rem;padding-top:5rem}
+  .menu{min-height:0;gap:3rem;padding-top:5rem}
+  /* Na telefonie mody idą jeden pod drugim, więc lista wyboru jest zbędna. */
+  .js .lista{display:none}
+  .js .mod+.mod{margin-top:3.5rem}
+  .mod h2{padding-inline:1.25rem}
+  .akcja{margin-top:1.8rem}
   .prawa{margin-inline:-1.25rem}
   .duzy{border-inline:0}
-  .pod{grid-template-columns:minmax(0,1fr);padding-inline:1.25rem}
-  .lista{margin:1.8rem 0}
+  .pasek{flex-direction:column-reverse;padding-inline:1.25rem}
+  .opis,.mod .linki{padding-inline:1.25rem}
+  .miniatury img{width:100%}
+  .miniatury button{flex:0 1 7rem}
+  .miniatury{width:100%}
+  .btn{display:block;padding-inline:1rem}
+  .linki a{padding-block:.35rem}
 }
 @media (prefers-reduced-motion:reduce){.poz svg{transition:none}}
+@media (max-width:1300px){.pasek{flex-direction:column-reverse}}

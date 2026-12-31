@@ -55,9 +55,10 @@
       "en": {
         "nazwa": "Stats",
         "skrot": "Enemy and boss health, weapon and skill damage.",
-        "opis": "A health bar above the enemy you hit, a wide boss bar with its name, and damage in the inventory at every upgrade level. Each part has its own switch."
+        "opis": "A health bar above the enemy you hit, a wide boss bar with its name, and damage in the inventory at every upgrade level. Each part has its own switch.",
+        "strona": "https://pikselyt.github.io/silksong-stats/"
       },
-      "strona": "",
+      "strona": "https://pikselyt.github.io/silksong-stats/pl/",
       "zrzuty": [
         {
           "plik": "st-boss.jpg",
@@ -75,6 +76,75 @@
           "opis": "Obrażenia Burzy Nici w ekwipunku, na cios i łącznie",
           "en": "Thread Storm damage in the inventory, per hit and total",
           "plikEn": "st-ekwipunek-en.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pikselyt.silksong.qol",
+      "nazwa": "Wygoda",
+      "folder": "SilksongQol",
+      "repo": "PikselYT/silksong-qol",
+      "skrot": "Powrót do ławki, zestawy narzędzi, szybkie dialogi i znaki na mapie.",
+      "opis": "Powrót do ostatniej ławki z menu pauzy i trzy zestawy narzędzi na każdy zapis gry. Do włączenia: szybkie dialogi, szybszy początek oraz znaki na mapie, które mogą zdradzać kryjówki.",
+      "en": {
+        "nazwa": "Quality of Life",
+        "skrot": "Return to Bench, tool loadouts, fast dialogue and map marks.",
+        "opis": "Return to your last bench from the pause menu and keep three tool loadouts for each save. Off until you turn them on: fast dialogue, a quicker beginning, and map marks, which can give away hiding places.",
+        "strona": "https://pikselyt.github.io/silksong-qol/"
+      },
+      "strona": "https://pikselyt.github.io/silksong-qol/pl/",
+      "zrzuty": [
+        {
+          "plik": "qol-lawka.jpg",
+          "opis": "Hornet na ławce, do której przenosi Powrót do ławki",
+          "en": "Hornet at the bench that Return to Bench takes you to"
+        },
+        {
+          "plik": "qol-zestawy.jpg",
+          "opis": "Trzy zestawy narzędzi na ekranie herbu",
+          "en": "Three tool loadouts on the crest screen",
+          "plikEn": "qol-zestawy-en.jpg"
+        },
+        {
+          "plik": "qol-mapa.jpg",
+          "opis": "Mapa: nitki na skończonych lokacjach, romb tam, gdzie coś jeszcze leży",
+          "en": "Map: threads over finished rooms, a diamond where something is still lying"
+        },
+        {
+          "plik": "qol-pauza.jpg",
+          "opis": "Powrót do ławki w menu pauzy",
+          "en": "Return to Bench in the pause menu",
+          "plikEn": "qol-pauza-en.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pikselyt.silksong.bosses",
+      "nazwa": "Walki z bossami",
+      "folder": "SilksongBosses",
+      "repo": "PikselYT/silksong-boss-rematch",
+      "zapowiedz": true,
+      "skrot": "Powtórka walki z pokonanym bossem, na czas albo bez trafienia.",
+      "opis": "Na ławce wybierasz portret pokonanego bossa, ustawiasz jego zdrowie i obrażenia i walczysz jeszcze raz. Mod mierzy czas i sprawdza, czy obyło się bez trafienia. Prototyp ma trzech bossów: Siostra Drzazga, Matka Lęgu i Zębaci Tancerze.",
+      "en": {
+        "nazwa": "Boss Rematch",
+        "skrot": "Fight a beaten boss again, for time or without a hit.",
+        "opis": "At a bench, pick the portrait of a boss you have beaten, set its health and damage, and fight it again. The mod times the fight and checks whether you took a hit. The prototype has three bosses: Sister Splinter, Broodmother and Cogwork Dancers.",
+        "strona": "https://pikselyt.github.io/silksong-boss-rematch/"
+      },
+      "strona": "https://pikselyt.github.io/silksong-boss-rematch/pl/",
+      "zrzuty": [
+        {
+          "plik": "boss-walka.jpg",
+          "opis": "Walka z Siostrą Drzazgą: czas i informacja o walce bez trafienia na dole ekranu",
+          "en": "Fighting Sister Splinter, with the time and no-hit status at the bottom",
+          "plikEn": "boss-walka-en.jpg"
+        },
+        {
+          "plik": "boss-lista.jpg",
+          "opis": "Wybór bossa: portrety po lewej, opis i wyniki po prawej",
+          "en": "Choosing a boss: portraits on the left, description and results on the right",
+          "plikEn": "boss-lista-en.jpg"
         }
       ]
     }
