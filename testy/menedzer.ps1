@@ -46,6 +46,13 @@ function WydanieHttp([string]$repo, [string]$folder) {
     Copy-Item "$praca\wydania\$folder\*" $d -Force
 }
 function Stan([string]$g) { (Get-ChildItem -LiteralPath $g -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($g.Length) + "=" + (Suma $_.FullName) }) -join ";" }
+# Stop-Job potrafi czekać bez końca, bo serwer stoi na oczekiwaniu na żądanie. Dlatego sam dostaje żądanie zakończenia.
+function ZamknijSerwer {
+    try { Invoke-WebRequest "$script:adres/koniec" -UseBasicParsing -TimeoutSec 5 | Out-Null } catch { }
+    Wait-Job $script:serwer -Timeout 10 | Out-Null
+    Remove-Job $script:serwer -Force; $script:serwer = $null
+}
+
 try {
     New-Item -ItemType Directory -Force "$praca\inst" | Out-Null
     Copy-Item "$root\instalator\*" "$praca\inst"
@@ -169,7 +176,7 @@ try {
         param($adres, $www)
         $h = New-Object Net.HttpListener; $h.Prefixes.Add("$adres/"); $h.Start()
         while ($true) {
-            $c = $h.GetContext(); $p = $www + $c.Request.Url.LocalPath.Replace("/", "\")
+            $c = $h.GetContext(); if ($c.Request.Url.LocalPath -eq "/koniec") { $c.Response.Close(); $h.Stop(); return }; $p = $www + $c.Request.Url.LocalPath.Replace("/", "\")
             if ($p -match "silksong-qol") { $c.Response.StatusCode = 503 }
             elseif (Test-Path -LiteralPath $p -PathType Leaf) { $b = [IO.File]::ReadAllBytes($p); $c.Response.OutputStream.Write($b, 0, $b.Length) }
             else { $c.Response.StatusCode = 404 }
@@ -194,7 +201,7 @@ try {
     Zapisz "$praca\www\mody.json" "<html>logowanie do hotelowego wifi</html>"
     UruchomHttp $g $adres "-Lista"
     Sprawdz "HTTP: śmieci zamiast katalogu, działa dołączony" ($kod -eq 0 -and $wynik -match "Spolszczenie")
-    Stop-Job $serwer; Remove-Job $serwer -Force; $serwer = $null
+    ZamknijSerwer
 
     # bez internetu: pod tym adresem nikt już nie odpowiada
     UruchomHttp $g $adres "-Zainstaluj", $pl
@@ -210,7 +217,7 @@ try {
     Uruchom $g "-Lista"
     Sprawdz "katalog z cudzym repo: odmowa" ($kod -eq 1 -and $wynik -match "błędny wpis")
 } catch { Write-Host "  BŁĄD  test przerwany: $_" -ForegroundColor Red; $script:bledy++ } finally {
-    if ($serwer) { Stop-Job $serwer; Remove-Job $serwer -Force }
+    if ($serwer) { ZamknijSerwer }
     if ($proces -and -not $proces.HasExited) { $proces.Kill(); $proces.WaitForExit() }
     $env:PIKSELYT_JEZYK = ""; if (Test-Path -LiteralPath $praca) { Remove-Item -LiteralPath $praca -Recurse -Force }
 }

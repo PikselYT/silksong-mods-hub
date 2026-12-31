@@ -125,19 +125,19 @@
       "repo": "PikselYT/silksong-boss-rematch",
       "zapowiedz": true,
       "skrot": "Powtórka walki z pokonanym bossem, na czas albo bez trafienia.",
-      "opis": "Na ławce wybierasz portret pokonanego bossa, ustawiasz jego zdrowie i obrażenia i walczysz jeszcze raz. Mod mierzy czas i sprawdza, czy obyło się bez trafienia. Prototyp ma trzech bossów: Siostra Drzazga, Matka Lęgu i Zębaci Tancerze.",
+      "opis": "Na ławce wybierasz portret pokonanego bossa i od razu stajesz na jego arenie. Są 43 walki ze wszystkich trzech aktów. Mod mierzy czas i zapisuje rekordy, a w walce bez trafienia pierwszy cios kończy próbę. Bossowi możesz też dodać zdrowia i obrażeń.",
       "en": {
         "nazwa": "Boss Rematch",
         "skrot": "Fight a beaten boss again, for time or without a hit.",
-        "opis": "At a bench, pick the portrait of a boss you have beaten, set its health and damage, and fight it again. The mod times the fight and checks whether you took a hit. The prototype has three bosses: Sister Splinter, Broodmother and Cogwork Dancers.",
+        "opis": "At a bench, pick the portrait of a boss you have beaten and start right in its arena. There are 43 fights from all three acts. The mod times each fight and keeps your records, and in a no-hit fight the first hit ends the attempt. You can also give the boss more health and damage.",
         "strona": "https://pikselyt.github.io/silksong-boss-rematch/"
       },
       "strona": "https://pikselyt.github.io/silksong-boss-rematch/pl/",
       "zrzuty": [
         {
           "plik": "boss-walka.jpg",
-          "opis": "Walka z Siostrą Drzazgą: czas i informacja o walce bez trafienia na dole ekranu",
-          "en": "Fighting Sister Splinter, with the time and no-hit status at the bottom",
+          "opis": "Walka z Siostrą Drzazgą, w prawym górnym rogu czas i liczba trafień",
+          "en": "Fighting Sister Splinter, with the time and hits taken in the top right corner",
           "plikEn": "boss-walka-en.jpg"
         },
         {
