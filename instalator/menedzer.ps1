@@ -173,7 +173,8 @@ function Remove-Mods([string]$game, $mods, [scriptblock]$say = { param($t) Write
         $menuCfg = Join-Path $bep "config\$($Mod.menu.id).cfg"
         $menu = (Test-Path -LiteralPath $plugins) -and (Get-ChildItem -LiteralPath $plugins -Recurse -Filter "PikselytMenu.dll" | Select-Object -First 1)
         if (-not $menu -and (Test-Path -LiteralPath $menuCfg)) { Remove-Item -LiteralPath $menuCfg -Force }
-        $other = (Test-Path -LiteralPath $plugins) -and (Get-ChildItem -LiteralPath $plugins -Force | Select-Object -First 1)
+        # patchers to drugie miejsce, w którym BepInEx trzyma cudze mody
+        $other = $plugins, (Join-Path $bep "patchers") | Where-Object { Test-Path -LiteralPath $_ } | Get-ChildItem -Force | Select-Object -First 1
         $ours = (Test-Path -LiteralPath $bep) -and (Get-ChildItem -LiteralPath $bep -Force -Filter ".installed_by_*" | Select-Object -First 1)
         if ($ours -and -not $other) {
             foreach ($i in 'winhttp.dll', 'doorstop_config.ini', '.doorstop_version', 'changelog.txt', 'BepInEx') {

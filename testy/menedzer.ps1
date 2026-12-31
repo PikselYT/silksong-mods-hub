@@ -90,6 +90,10 @@ try {
     Uruchom $g "-Zainstaluj", "$pl,$st"; Uruchom $g "-Usun", "$pl,$st"
     Sprawdz "cudzy BepInEx i cudze mody zostają nietknięte" ($kod -eq 0 -and (Stan $g) -eq $przed)
 
+    $gp = Gra "Patcher"
+    Uruchom $gp "-Zainstaluj", $st; Zapisz "$gp\BepInEx\patchers\Obcy.dll" "obcy"; Uruchom $gp "-Usun", $st
+    Sprawdz "cudzy plik w patchers zostaje razem z BepInEx" ($kod -eq 0 -and -not (Test-Path "$gp\BepInEx\plugins\$st") -and (Test-Path "$gp\BepInEx\patchers\Obcy.dll") -and (Test-Path "$gp\winhttp.dll"))
+
     Zapisz "$praca\wydania\$st\SHA256SUMS.txt" "$("0" * 64) *$st-0.2.0-sam-plugin.zip"
     Uruchom $g "-Zainstaluj", "$pl,$st"
     Sprawdz "zła suma jednego moda: nie instaluje żadnego" ($kod -eq 1 -and $wynik -match "Suma kontrolna" -and (Stan $g) -eq $przed)

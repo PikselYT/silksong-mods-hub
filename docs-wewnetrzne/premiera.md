@@ -7,14 +7,14 @@ Polecenia są dla PowerShella, uruchamiane w folderze, w którym leżą obok sie
 | Kolejność | Repo | Gałąź do wydania | Stan dziś |
 |---|---|---|---|
 | 1 | silksong-stats | `strona` | prywatne na GitHubie |
-| 2 | silksong-qol | `publiczna` | prywatne na GitHubie, z nową historią (31.12.2026) |
-| 3 | silksong-boss-rematch | `wybor-po-awatarach` | prywatne na GitHubie, bez wydania |
-| 4 | silksong-mods-hub | `premiera` | prywatne na GitHubie |
+| 2 | silksong-qol | `publiczna` | publiczne od 31.12.2026, strona działa, bez wydania |
+| 3 | silksong-boss-rematch | `wybor-po-awatarach` | publiczne od 31.12.2026, strona działa, bez wydania |
+| 4 | silksong-mods-hub | `premiera` | publiczne od 31.12.2026, strona działa, bez wydania |
 | 5 | silksong-po-polsku | `strona-2.2` | publiczne, na żywo 2.1.4 |
 
 Dlaczego tak: instalator pobiera mody z ich wydań, więc wydania muszą istnieć przed nim. Strona spolszczenia już ma ruch i linkuje do wszystkich pozostałych, więc zmienia się na końcu.
 
-Repo z kroków 2, 3 i 4 już istnieją jako prywatne, więc pomiń tam `New-CzystaKopia` i `gh repo create`, a nowsze zmiany wypchnij: `git -C <repo> push origin <gałąź>:main`. W `silksong-qol` wypychaj tylko gałąź `publiczna`; starsze gałęzie mają w historii ścieżkę z komputera.
+Repo z kroków 2, 3 i 4 są już publiczne, z czystą historią i działającymi stronami. Zostały im tylko wydania. Nowsze zmiany wypchnij: `git -C <repo> push origin <gałąź>:main`. W `silksong-qol` wypychaj tylko gałąź `publiczna`; starsze gałęzie mają w historii ścieżkę z komputera.
 
 ## 0. Przygotowanie
 
@@ -32,23 +32,6 @@ function Test-Historia([string]$repo) {
     "== opisy commitów:"; git -C $repo log --all --format="%h %B" | Select-String "$nazwisko|Users[\\/]+$env:USERNAME|@(gmail|outlook|hotmail|o2|wp)\."
     "== treść plików:"; git -C $repo log --all --text --oneline --name-only "-G($nazwisko|Users.{1,2}$env:USERNAME|@(gmail|outlook|hotmail|o2|wp)\.)" --regexp-ignore-case
     "== zbudowane pliki:"; git -C $repo log --all --format= --name-only | Sort-Object -Unique | Where-Object { $_ -match "\.(pyc|dll|exe|pdb|zip)$" }
-}
-
-# Kopia repo z jednym commitem bez rodzica. Lokalne repo zostaje bez zmian. Zwraca folder kopii.
-function New-CzystaKopia([string]$repo, [string]$galaz, [string]$opis) {
-    $kopia = Join-Path $env:TEMP "$repo-czyste"
-    if (Test-Path $kopia) { throw "Folder $kopia już istnieje. Obejrzyj go i usuń." }
-    git clone -q --no-local --single-branch --no-tags --branch $galaz $repo $kopia
-    git -C $kopia config user.name (git -C $repo config user.name)
-    git -C $kopia config user.email (git -C $repo config user.email)
-    git -C $kopia checkout -q --orphan czysta
-    git -C $kopia commit -q -m $opis
-    git -C $kopia remote remove origin
-    git -C $kopia branch -q -D $galaz
-    git -C $kopia branch -M main
-    git -C $kopia reflog expire --expire=now --all
-    git -C $kopia gc -q --prune=now
-    return $kopia
 }
 
 # Wgrywa folder strona\ na gałąź gh-pages i włącza Pages. Istniejącej gałęzi dokłada commit, więc można go cofnąć.
@@ -85,11 +68,11 @@ function Publish-Wydanie([string]$repo, [string]$folder, [string]$wersja, [strin
 
 Kontrola przed pierwszym wypchnięciem:
 
-- [ ] `Test-Historia` dla każdego z pięciu repo. Autorem wszędzie ma być PikselYT z adresem `noreply`. Oczekiwany wyjątek: `silksong-qol` ma w historii usunięty plik `.pyc` ze ścieżką z komputera, dlatego idzie z nową historią (krok 2).
+- [ ] `Test-Historia` dla każdego z pięciu repo. Autorem wszędzie ma być PikselYT z adresem `noreply`. Oczekiwany wyjątek: stare, lokalne gałęzie `silksong-qol` mają usunięty plik `.pyc` ze ścieżką z komputera. Publiczna gałąź `publiczna` jest czysta.
 - [ ] W każdym repo `git status` jest czysty, a gałąź z tabeli zawiera wszystko, co ma wyjść.
 - [ ] `release\` każdego moda jest zbudowany po ostatniej zmianie w `src`, `menu` i `installer`. Jeśli nie: `build.ps1` w tym repo i jego testy z README.
 - [ ] `silksong-mods-hub`: `build.ps1`, potem `testy\menedzer.ps1`. Ma się skończyć napisem „Wszystko działa”.
-- [ ] Lista kontrolna wydania (skill `mody-do-gier`) dla spolszczenia, Statystyk i Wygody odhaczona.
+- [ ] Lista kontrolna wydania (skill `mody-do-gier`) dla spolszczenia, Statystyk, Wygody i Walk odhaczona.
 - [ ] Zrzuty Walk z bossami na stronach pokazują obecny wygląd moda.
 - [ ] Strony obejrzane lokalnie, po angielsku i po polsku, na szerokim ekranie i na telefonie.
 
@@ -113,49 +96,28 @@ Repo już jest na GitHubie, prywatne, a historia przechodzi kontrolę.
 
 ## 2. Wygoda
 
-- [ ] Nowa historia i jej kontrola. Druga komenda ma pokazać jeden commit i żadnych trafień:
+- [ ] **[ZGODA]** Wydanie:
   ```powershell
-  $qol = New-CzystaKopia silksong-qol strona "Wygoda 0.2.0"
-  Test-Historia $qol; git -C $qol log --oneline --all; git -C $qol status --short
-  ```
-- [ ] **[ZGODA]** Nowe repo, najpierw prywatne:
-  ```powershell
-  gh repo create "$konto/silksong-qol" --private --source $qol --push --description "Return to Bench, tool loadouts, fast dialogue and map marks. A mod for Hollow Knight: Silksong" --homepage "https://pikselyt.github.io/silksong-qol/"
-  ```
-- [ ] Przejrzyj repo na stronie GitHuba.
-- [ ] **[ZGODA]** Upublicznienie, wydanie, strona:
-  ```powershell
-  gh repo edit "$konto/silksong-qol" --visibility public --accept-visibility-change-consequences
   Publish-Wydanie silksong-qol SilksongQol 0.2.0 "Quality of Life 0.2.0" "Zmiany / changes: CHANGELOG.md"
-  Publish-Strona silksong-qol
   ```
-- [ ] **[ZGODA]** Dalsza praca ma iść z czystej kopii. Stare repo przenieś do archiwum, a na jego miejsce daj kopię z `$qol` (razem z folderami `release` i `build`, których git nie pilnuje). Starych gałęzi nigdy nie wypychaj.
 
-## 3. Walki z bossami, tylko zapowiedź
+## 3. Walki z bossami
 
-Strony pozostałych modów linkują do strony tego moda, więc strona musi powstać, choć wydania nie ma. Pages na darmowym koncie działa tylko z publicznego repo.
+Decyzja właściciela: wychodzą razem z resztą albo zostają zapowiedzią. Jeśli razem:
 
-- [ ] Potwierdź gałąź i sprawdź stronę w `strona\`. Link do `releases/latest` tego moda nie ma jeszcze dokąd prowadzić, więc usuń go albo zamień na „w przygotowaniu”.
-- [ ] **[ZGODA]** Repo, upublicznienie i strona, bez wydania:
+- [ ] W `silksong-mods-hub/docs/mody.json` usuń przy nich `zapowiedz` (także opis „w przygotowaniu” w obu README i na stronach), uruchom `build.ps1` i `testy\menedzer.ps1`.
+- [ ] **[ZGODA]** Wydanie:
   ```powershell
-  $boss = New-CzystaKopia silksong-boss-rematch wybor-po-awatarach "Walki z bossami, prototyp"
-  Test-Historia $boss
-  gh repo create "$konto/silksong-boss-rematch" --private --source $boss --push --description "Fight beaten bosses again. A mod for Hollow Knight: Silksong, in the making" --homepage "https://pikselyt.github.io/silksong-boss-rematch/"
-  gh repo edit "$konto/silksong-boss-rematch" --visibility public --accept-visibility-change-consequences
-  Publish-Strona silksong-boss-rematch
+  Publish-Wydanie silksong-boss-rematch SilksongBosses 0.1.0 "Boss Rematch 0.1.0" "Zmiany / changes: CHANGELOG.md"
   ```
 
-Jeśli właściciel nie chce jeszcze pokazywać tego repo: pomiń krok, usuń linki do `silksong-boss-rematch` ze stron pozostałych modów, a w `docs/mody.json` wyczyść przy tym modzie pole `strona` (także w `en`) i uruchom `build.ps1`.
+Jeśli zostają zapowiedzią: na stronie w `strona\` zamień przyciski pobierania na „w przygotowaniu” i zrób `Publish-Strona silksong-boss-rematch`.
 
 ## 4. Strona zbiorcza
 
-- [ ] **[ZGODA]** Repo i Pages. Tu strona leży w folderze `docs`, więc bez gałęzi `gh-pages`:
+- [ ] **[ZGODA]** Wypchnięcie zmian, Pages bierze je z folderu `docs`:
   ```powershell
-  gh repo create "$konto/silksong-mods-hub" --private --description "Silksong mods and one installer for all of them" --homepage "https://pikselyt.github.io/silksong-mods-hub/"
-  git -C silksong-mods-hub remote add origin "https://github.com/$konto/silksong-mods-hub.git"
   git -C silksong-mods-hub push origin premiera:main
-  gh repo edit "$konto/silksong-mods-hub" --visibility public --accept-visibility-change-consequences
-  gh api -X POST "repos/$konto/silksong-mods-hub/pages" -f "source[branch]=main" -f "source[path]=/docs" --silent
   ```
 - [ ] Po kilku minutach katalog odpowiada:
   ```powershell
@@ -173,7 +135,7 @@ Jeśli właściciel nie chce jeszcze pokazywać tego repo: pomiń krok, usuń li
 
 ## 6. Wspólny instalator
 
-- [ ] Instalator widzi prawdziwe wydania. Lista ma pokazać wersje przy trzech modach i „w przygotowaniu” przy walkach:
+- [ ] Instalator widzi prawdziwe wydania. Lista ma pokazać wersje przy wszystkich wydanych modach („w przygotowaniu” tylko przy zapowiedziach):
   ```powershell
   powershell -ExecutionPolicy Bypass -File silksong-mods-hub\instalator\menedzer.ps1 -Lista -Katalog silksong-mods-hub\docs\mody.json
   ```
@@ -194,11 +156,11 @@ Pages potrzebuje kilku minut, a przeglądarka pamięta stary plik do 10 minut.
   ```powershell
   $adresy = foreach ($r in "silksong-mods-hub", "silksong-stats", "silksong-qol", "silksong-boss-rematch") { "https://pikselyt.github.io/$r/"; "https://pikselyt.github.io/$r/pl/" }
   $adresy += "https://pikselyt.github.io/silksong-po-polsku/", "https://pikselyt.github.io/silksong-mods-hub/mody.json", "https://pikselyt.github.io/silksong-mods-hub/img/og-en.jpg", "https://github.com/$konto/silksong-mods-hub/releases/latest/download/SilksongModsHub.exe"
-  $adresy += foreach ($r in "silksong-stats", "silksong-qol", "silksong-po-polsku") { "https://github.com/$konto/$r/releases/latest/download/SHA256SUMS.txt" }
+  $adresy += foreach ($r in "silksong-stats", "silksong-qol", "silksong-boss-rematch", "silksong-po-polsku") { "https://github.com/$konto/$r/releases/latest/download/SHA256SUMS.txt" }
   foreach ($a in $adresy) { $kod = try { (Invoke-WebRequest $a -Method Head -UseBasicParsing).StatusCode } catch { $_.Exception.Message }; "$kod  $a" }
   ```
 - [ ] Pobierz instalator przeglądarką ze strony, tak jak gracz. Windows ma pokazać niebieskie okno, a droga „Więcej informacji”, „Uruchom mimo to” ma działać.
-- [ ] Przy zamkniętej grze zainstaluj wszystkie trzy mody, uruchom grę, sprawdź zakładkę Mody, zamknij grę, odznacz jeden mod i sprawdź, że zniknął tylko on.
+- [ ] Przy zamkniętej grze zainstaluj wszystkie cztery mody, uruchom grę, sprawdź zakładkę Mody, zamknij grę, odznacz jeden mod i sprawdź, że zniknął tylko on.
 - [ ] To samo na innym komputerze, najlepiej z grą ze Steama. Do premiery sprawdzano tylko wersję GOG.
 - [ ] Kliknij wszystkie linki na stronie zbiorczej, po angielsku, po polsku i na telefonie.
 - [ ] Wklej adres strony w prywatnej rozmowie na X albo Discordzie i zobacz, czy podgląd ma obrazek.
@@ -217,9 +179,3 @@ Zacznij od najmniejszego kroku. Wszystkie wymagają zgody, bo widzą je gracze.
 | Zła strona moda | W folderze `%TEMP%\<repo>-pages`: `git revert --no-edit HEAD`, potem `git push origin gh-pages`. Dla spolszczenia wraca tak strona sprzed premiery. |
 | Zła strona zbiorcza | `git revert` na `main` w `silksong-mods-hub` i wypchnięcie. Wyłączenie całkiem: `gh api -X DELETE "repos/$konto/silksong-mods-hub/pages"`. Instalator użyje wtedy listy dołączonej do pliku. |
 | W repo widać coś prywatnego | `gh repo edit "$konto/<repo>" --visibility private --accept-visibility-change-consequences` i dopiero potem naprawianie historii. Uznaj, że ktoś mógł to już skopiować. |
-
-## Gdy Walki z bossami będą gotowe
-
-1. Wydanie w `silksong-boss-rematch`: `Publish-Wydanie silksong-boss-rematch SilksongBosses <wersja> ...`.
-2. W `docs/mody.json` usuń przy nim `zapowiedz` i popraw opis oraz zrzuty, w obu README usuń dopisek.
-3. `build.ps1`, `testy\menedzer.ps1`, wypchnięcie. Nowego wydania instalatora nie trzeba.
