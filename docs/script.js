@@ -24,3 +24,7 @@ document.querySelectorAll(".miniatury button").forEach(b => b.addEventListener("
   b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
 }));
 pokaz(location.hash.slice(1));
+document.querySelectorAll("[data-jezyk]").forEach(a => a.addEventListener("click", () => {
+  a.hash = location.hash;
+  try { localStorage.setItem("jezyk", a.dataset.jezyk); } catch (e) {}
+}));

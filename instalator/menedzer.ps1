@@ -20,11 +20,16 @@ $KatalogAdres = "https://pikselyt.github.io/silksong-mody/mody.json"
 # Zastępuje wersję z wspolne.ps1: błąd ma wrócić do okna, a nie zamknąć program.
 function Fail([string]$msg) { throw $msg }
 
+# Tekst moda z katalogu w wybranym języku. Bez tłumaczenia zostaje polski.
+function Get-Text($m, [string]$pole) { if (-not $Polski -and $m.en -and $m.en.$pole) { $m.en.$pole } else { $m.$pole } }
+# Mody dla graczy innego języka (np. spolszczenie w angielskim oknie) idą na koniec listy.
+function Get-Mods { $moj = if ($Polski) { "pl" } else { "en" }; @($Mod.mody | Where-Object { -not $_.jezyk -or $_.jezyk -eq $moj }) + @($Mod.mody | Where-Object { $_.jezyk -and $_.jezyk -ne $moj }) }
+
 # Nazwy z katalogu trafiają do ścieżek i adresów, więc przechodzą tylko w znanej postaci.
 function Assert-Catalog($k) {
-    if ($k.wersja -ne 1) { throw "Katalog modów jest nowszy niż ten instalator. Pobierz nowy instalator ze strony." }
+    if ($k.wersja -ne 1) { throw (T "Katalog modów jest nowszy niż ten instalator. Pobierz nowy instalator ze strony." "The mod list is newer than this installer. Download the new installer from the website.") }
     foreach ($m in $k.mody) {
-        if ($m.id -notmatch '^[a-z0-9_.-]+$' -or $m.folder -notmatch '^[A-Za-z0-9_-]+$' -or $m.repo -notmatch '^PikselYT/[A-Za-z0-9_.-]+$') { throw "Katalog modów ma błędny wpis: $($m.nazwa)" }
+        if ($m.id -notmatch '^[a-z0-9_.-]+$' -or $m.folder -notmatch '^[A-Za-z0-9_-]+$' -or $m.repo -notmatch '^PikselYT/[A-Za-z0-9_.-]+$') { throw (T "Katalog modów ma błędny wpis: $($m.nazwa)" "The mod list has an invalid entry: $($m.nazwa)") }
     }
     return $k
 }
@@ -64,7 +69,7 @@ function Get-Release($m) {
         try { $assets = @((Invoke-RestMethod -Uri "https://api.github.com/repos/$($m.repo)/releases/latest" -UseBasicParsing -Headers $Agent -TimeoutSec 20).assets) }
         catch {
             if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) { return $null }
-            throw "Nie udało się połączyć z GitHubem. Sprawdź internet i spróbuj później. ($($_.Exception.Message))"
+            throw (T "Nie udało się połączyć z GitHubem. Sprawdź internet i spróbuj później. ($($_.Exception.Message))" "Could not connect to GitHub. Check your internet connection and try later. ($($_.Exception.Message))")
         }
     }
     $zip = $assets | Where-Object { $_.name -match $pattern } | Sort-Object { [version]([regex]::Match($_.name, $pattern).Groups[1].Value) } | Select-Object -Last 1
@@ -82,9 +87,9 @@ function Get-Asset($asset, [string]$dir) {
 
 function Install-BepInEx([string]$game) {
     if (Test-Path -LiteralPath (Join-Path $game "BepInEx\core\BepInEx.dll")) { return }
-    if (Test-Path -LiteralPath (Join-Path $game "winhttp.dll")) { throw "W folderze gry jest winhttp.dll z innego programu do modów. Usuń go albo zainstaluj BepInEx 5 ręcznie." }
+    if (Test-Path -LiteralPath (Join-Path $game "winhttp.dll")) { throw (T "W folderze gry jest winhttp.dll z innego programu do modów. Usuń go albo zainstaluj BepInEx 5 ręcznie." "The game folder contains winhttp.dll from another mod loader. Remove it or install BepInEx 5 manually.") }
     $zip = Join-Path $Here $Mod.bepinex.plik
-    if (-not (Test-Path -LiteralPath $zip) -or (Get-Sha256 $zip) -ne $Mod.bepinex.sha256) { throw "Archiwum BepInEx jest uszkodzone. Pobierz instalator jeszcze raz." }
+    if (-not (Test-Path -LiteralPath $zip) -or (Get-Sha256 $zip) -ne $Mod.bepinex.sha256) { throw (T "Archiwum BepInEx jest uszkodzone. Pobierz instalator jeszcze raz." "The BepInEx archive is damaged. Download the installer again.") }
     Expand-ZipOverwrite $zip $game
     # po tym odinstalowanie pozna, że może usunąć także BepInEx
     [IO.File]::WriteAllText((Join-Path $game "BepInEx\.installed_by_pikselyt"), "BepInEx $($Mod.bepinex.wersja)")
@@ -93,29 +98,29 @@ function Install-BepInEx([string]$game) {
 # Najpierw pobiera i sprawdza wszystkie paczki, dopiero potem rusza folder gry.
 function Install-Mods([string]$game, $mods, [scriptblock]$say = { param($t) Write-Host $t }) {
     Assert-GameClosed
-    if (Test-Path -LiteralPath (Join-Path $game "GameAssembly.dll")) { throw "Ta wersja gry używa IL2CPP, a mody działają tylko z wersją Mono." }
+    if (Test-Path -LiteralPath (Join-Path $game "GameAssembly.dll")) { throw (T "Ta wersja gry używa IL2CPP, a mody działają tylko z wersją Mono." "This version of the game uses IL2CPP, and the mods only work with the Mono version.") }
     $work = Join-Path ([IO.Path]::GetTempPath()) ("silksong-mody-" + [Guid]::NewGuid().ToString("N"))
     try {
         $ready = @(foreach ($m in $mods) {
-            & $say "Pobieram: $($m.nazwa)"
+            & $say "$(T "Pobieram" "Downloading"): $(Get-Text $m nazwa)"
             $r = Get-Release $m
-            if (-not $r) { throw "Mod '$($m.nazwa)' nie ma jeszcze publicznego wydania." }
+            if (-not $r) { throw (T "Mod '$($m.nazwa)' nie ma jeszcze publicznego wydania." "'$(Get-Text $m nazwa)' has no public release yet.") }
             $dir = Join-Path $work $m.folder
             New-Item -ItemType Directory -Force $dir | Out-Null
             $zip = Get-Asset $r.Zip $dir
             $line = [IO.File]::ReadAllLines((Get-Asset $r.Sumy $dir)) | Where-Object { $_.EndsWith("*$($r.Zip.name)") } | Select-Object -First 1
             $expected = if ($line) { ($line -split '\s+')[0].ToLower() }
-            if (-not $expected -or (Get-Sha256 $zip) -ne $expected) { throw "Suma kontrolna moda '$($m.nazwa)' się nie zgadza. Nic nie zostało zmienione, spróbuj ponownie." }
+            if (-not $expected -or (Get-Sha256 $zip) -ne $expected) { throw (T "Suma kontrolna moda '$($m.nazwa)' się nie zgadza. Nic nie zostało zmienione, spróbuj ponownie." "The checksum of '$(Get-Text $m nazwa)' does not match. Nothing was changed, try again.") }
             [pscustomobject]@{ M = $m; Zip = $zip; Wersja = $r.Wersja }
         })
         Assert-GameClosed
         Install-BepInEx $game
         foreach ($x in $ready) {
-            & $say "Instaluję: $($x.M.nazwa) $($x.Wersja)"
+            & $say "$(T "Instaluję" "Installing"): $(Get-Text $x.M nazwa) $($x.Wersja)"
             Expand-ZipOverwrite $x.Zip $game (Join-Path $game "BepInEx\plugins\$($x.M.folder)")
         }
     } catch [UnauthorizedAccessException] {
-        throw "Windows nie pozwala zapisywać w folderze gry. Kliknij instalator prawym przyciskiem i wybierz 'Uruchom jako administrator'."
+        throw (T "Windows nie pozwala zapisywać w folderze gry. Kliknij instalator prawym przyciskiem i wybierz 'Uruchom jako administrator'." "Windows does not allow writing to the game folder. Right-click the installer and choose 'Run as administrator'.")
     } finally { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
@@ -126,7 +131,7 @@ function Remove-Mods([string]$game, $mods, [scriptblock]$say = { param($t) Write
     $plugins = Join-Path $bep "plugins"
     try {
         foreach ($m in $mods) {
-            & $say "Usuwam: $($m.nazwa)"
+            & $say "$(T "Usuwam" "Removing"): $(Get-Text $m nazwa)"
             foreach ($p in (Join-Path $plugins $m.folder), (Join-Path $bep "config\$($m.id).cfg")) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force } }
         }
         $menuCfg = Join-Path $bep "config\$($Mod.menu.id).cfg"
@@ -141,14 +146,14 @@ function Remove-Mods([string]$game, $mods, [scriptblock]$say = { param($t) Write
             }
         }
     } catch [UnauthorizedAccessException] {
-        throw "Windows nie pozwala usuwać plików z folderu gry. Kliknij instalator prawym przyciskiem i wybierz 'Uruchom jako administrator'."
+        throw (T "Windows nie pozwala usuwać plików z folderu gry. Kliknij instalator prawym przyciskiem i wybierz 'Uruchom jako administrator'." "Windows does not allow deleting files from the game folder. Right-click the installer and choose 'Run as administrator'.")
     }
 }
 
 function Select-Mods([string]$ids) {
     foreach ($id in $ids -split ',') {
         $m = $Mod.mody | Where-Object { $_.id -eq $id.Trim() -or $_.folder -eq $id.Trim() } | Select-Object -First 1
-        if (-not $m) { throw "Nie ma takiego moda: $id" }
+        if (-not $m) { throw (T "Nie ma takiego moda: $id" "No such mod: $id") }
         $m
     }
 }
@@ -157,14 +162,14 @@ if ($TylkoFunkcje) { return }
 try {
     $Mod = Get-Catalog   # wspolne.ps1 bierze z $Mod dane gry
     $game = Get-Game
-    Write-Host "Folder gry: $game"
+    Write-Host (T "Folder gry: $game" "Game folder: $game")
     if ($Usun) { Remove-Mods $game @(Select-Mods $Usun) }
     if ($Zainstaluj) { Install-Mods $game @(Select-Mods $Zainstaluj) }
     if ($Lista -or -not ($Usun -or $Zainstaluj)) {
-        foreach ($m in $Mod.mody) {
+        foreach ($m in Get-Mods) {
             $i = Get-InstalledVersion $game $m; $r = Get-Release $m
-            Write-Host ("{0} | w grze: {1} | wydanie: {2}" -f $m.nazwa, $(if ($i) { $i } else { "brak" }), $(if ($r) { $r.Wersja } else { "brak" }))
+            Write-Host ((T "{0} | w grze: {1} | wydanie: {2}" "{0} | installed: {1} | release: {2}") -f (Get-Text $m nazwa), $(if ($i) { $i } else { T "brak" "none" }), $(if ($r) { $r.Wersja } else { T "brak" "none" }))
         }
     }
-    Write-Host "Gotowe." -ForegroundColor Green
-} catch { Write-Host "[BŁĄD] $($_.Exception.Message)" -ForegroundColor Red; exit 1 }
+    Write-Host (T "Gotowe." "Done.") -ForegroundColor Green
+} catch { Write-Host "$(T "[BŁĄD]" "[ERROR]") $($_.Exception.Message)" -ForegroundColor Red; exit 1 }

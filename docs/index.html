@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mody do Silksonga</title>
-<meta name="description" content="Mody do Hollow Knight: Silksong w jednym instalatorze: spolszczenie i statystyki. Zaznaczasz, co chcesz mieć w grze.">
+<title>Silksong Mods</title>
+<meta name="description" content="Mods for Hollow Knight: Silksong in one installer. Tick what you want in the game.">
+<link rel="alternate" hreflang="en" href="https://pikselyt.github.io/silksong-mody/">
+<link rel="alternate" hreflang="pl" href="https://pikselyt.github.io/silksong-mody/pl/">
+<script>
+// Pierwsze wejście: polska przeglądarka dostaje polską stronę. Potem liczy się wybór z przełącznika.
+(function () {
+  var here = "en", saved = null;
+  try { saved = localStorage.getItem("jezyk"); } catch (e) {}
+  if (here === "en" && !saved && /^pl/i.test(navigator.language)) location.replace("pl/" + location.hash);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -13,29 +23,30 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="grot" viewBox="0 0 48 24"><path d="M0 12C14 11 22 8 30 1c-1 5 0 8 4 9l14 2-14 2c-4 1-5 4-4 9C22 16 14 13 0 12Z"/></symbol></svg>
 
 <main class="menu">
+  <nav class="jezyki" aria-label="Language"><a href="./" data-jezyk="en" lang="en" aria-current="page">English</a><a href="pl/" data-jezyk="pl" lang="pl">Polski</a></nav>
   <div class="lewa">
-    <h1>Mody do Silksonga</h1>
-    <p class="lead">Jeden instalator. Zaznaczasz, co chcesz mieć w grze.</p>
-    <div class="lista" role="group" aria-label="Mody">
-      <button class="poz" type="button" data-mod="SilksongPL"><svg aria-hidden="true"><use href="#grot"/></svg><span>Spolszczenie</span><svg aria-hidden="true"><use href="#grot"/></svg></button>
-      <button class="poz" type="button" data-mod="SilksongStatystyki"><svg aria-hidden="true"><use href="#grot"/></svg><span>Statystyki</span><svg aria-hidden="true"><use href="#grot"/></svg></button>
+    <h1>Silksong Mods</h1>
+    <p class="lead">One installer. Tick what you want in the game.</p>
+    <div class="lista" role="group" aria-label="Mods">
+      <button class="poz" type="button" data-mod="SilksongStatystyki"><svg aria-hidden="true"><use href="#grot"/></svg><span>Stats</span><svg aria-hidden="true"><use href="#grot"/></svg></button>
+      <button class="poz" type="button" data-mod="SilksongPL"><svg aria-hidden="true"><use href="#grot"/></svg><span>Polish Translation</span><svg aria-hidden="true"><use href="#grot"/></svg></button>
     </div>
-    <p class="akcja"><a class="btn" href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">Pobierz instalator</a></p>
-    <p class="drobne">Windows, GOG i Steam, poniżej 1 MB. Mody pobiera dopiero po zaznaczeniu.</p>
+    <p class="akcja"><a class="btn" href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">Download installer</a></p>
+    <p class="drobne">Windows, GOG and Steam, under 1 MB. It downloads only the mods you tick.</p>
   </div>
   <div class="prawa">
-    <article class="mod" id="SilksongPL" aria-label="Spolszczenie">
-      <img class="duzy" src="img/pl-dialog.jpg" alt="Rozmowa z Przewoźniczką po polsku" width="1600" height="900">
+    <article class="mod" id="SilksongStatystyki" aria-label="Stats">
+      <img class="duzy" src="img/st-boss-en.jpg" alt="Boss health bar with its name at the top of the screen" width="1600" height="900">
       <div class="pod">
-        <div><p>Dialogi, zadania, mapa i menu po polsku. Klawisz F3 przełącza polski i oryginał także w środku rozmowy, a nazwy własne mogą zostać oryginalne.</p><p><a href="https://pikselyt.github.io/silksong-po-polsku/">Więcej o modzie Spolszczenie</a></p></div>
-        <div class="miniatury"><button type="button" aria-label="Rozmowa z Przewoźniczką po polsku" aria-pressed="true"><img src="img/pl-dialog.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Barman Gurly z dodatku Sea of Sorrow m&#243;wi po polsku" aria-pressed="false"><img src="img/pl-dodatek.jpg" alt="" width="112" height="63"></button></div>
+        <div><p>A health bar above the enemy you hit, a wide boss bar with its name, and damage in the inventory at every upgrade level. Each part has its own switch.</p><p><a href="https://github.com/PikselYT/silksong-statystyki">More about Stats</a></p></div>
+        <div class="miniatury"><button type="button" aria-label="Boss health bar with its name at the top of the screen" aria-pressed="true"><img src="img/st-boss-en.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Health bar above an enemy that was hit" aria-pressed="false"><img src="img/st-cios.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Thread Storm damage in the inventory, per hit and total" aria-pressed="false"><img src="img/st-ekwipunek-en.jpg" alt="" width="112" height="63"></button></div>
       </div>
     </article>
-    <article class="mod" id="SilksongStatystyki" aria-label="Statystyki">
-      <img class="duzy" src="img/st-boss.jpg" alt="Pasek zdrowia bossa z imieniem na g&#243;rze ekranu" width="1600" height="900">
+    <article class="mod" id="SilksongPL" aria-label="Polish Translation">
+      <img class="duzy" src="img/pl-dialog.jpg" alt="Talking to the Ferry Mistress in Polish" width="1600" height="900">
       <div class="pod">
-        <div><p>Pasek zdrowia nad trafionym wrogiem, szeroki pasek bossa z imieniem i obrażenia w ekwipunku na każdym poziomie ulepszenia. Każdą część włączasz osobno.</p><p><a href="https://github.com/PikselYT/silksong-statystyki">Więcej o modzie Statystyki</a></p></div>
-        <div class="miniatury"><button type="button" aria-label="Pasek zdrowia bossa z imieniem na g&#243;rze ekranu" aria-pressed="true"><img src="img/st-boss.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Pasek zdrowia nad trafionym przeciwnikiem" aria-pressed="false"><img src="img/st-cios.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Obrażenia Burzy Nici w ekwipunku, na cios i łącznie" aria-pressed="false"><img src="img/st-ekwipunek.jpg" alt="" width="112" height="63"></button></div>
+        <div><p>Dialogue, quests, map and menus in Polish. The F3 key switches between Polish and the original even in the middle of a conversation, and proper names can stay original.</p><p><a href="https://pikselyt.github.io/silksong-po-polsku/">More about Polish Translation</a></p></div>
+        <div class="miniatury"><button type="button" aria-label="Talking to the Ferry Mistress in Polish" aria-pressed="true"><img src="img/pl-dialog.jpg" alt="" width="112" height="63"></button><button type="button" aria-label="Gurly, the bartender from Sea of Sorrow, speaking Polish" aria-pressed="false"><img src="img/pl-dodatek.jpg" alt="" width="112" height="63"></button></div>
       </div>
     </article>
   </div>
@@ -43,21 +54,21 @@
 
 <section class="instalator">
   <div>
-    <h2>Jedno okno do wszystkiego</h2>
+    <h2>One window for everything</h2>
     <dl>
-      <dt>Instalujesz</dt><dd>Zaznacz mody i kliknij przycisk. Instalator sam znajdzie grę.</dd>
-      <dt>Aktualizujesz</dt><dd>Otwórz ten sam plik jeszcze raz. Pokaże, które mody mają nowszą wersję, a ustawienia zostaną.</dd>
-      <dt>Usuwasz</dt><dd>Odznacz mod. Po ostatnim gra wraca do stanu sprzed instalacji.</dd>
+      <dt>Install</dt><dd>Tick the mods and press the button. The installer finds the game on its own.</dd>
+      <dt>Update</dt><dd>Open the same file again. It shows which mods have a newer version and keeps your settings.</dd>
+      <dt>Remove</dt><dd>Untick a mod. After the last one, the game is back to how it was before.</dd>
     </dl>
-    <p class="drobne">Przed pierwszym uruchomieniem Windows pokaże niebieskie okno, bo plik nie ma płatnego podpisu: „Więcej informacji”, potem „Uruchom mimo to”. Zamknij wcześniej grę.</p>
+    <p class="drobne">On first launch Windows shows a blue window, because the file has no paid signature: choose “More info”, then “Run anyway”. Close the game first.</p>
   </div>
-  <img src="img/okno.png" alt="Okno instalatora z listą modów do zaznaczenia i jednym przyciskiem" width="1251" height="962">
+  <img src="img/okno-en.png" alt="Installer window with a list of mods to tick and a single button" width="1251" height="962">
 </section>
 
 <footer>
-  <p>Mody nie podmieniają plików gry. Ich opcje są w grze w zakładce Mody, w menu głównym i w pauzie.</p>
-  <p class="linki"><a href="https://github.com/PikselYT/silksong-mody">Kod instalatora</a><a href="https://github.com/PikselYT/silksong-mody/issues">Zgłoś błąd</a></p>
-  <p>Projekt fanowski, niezwiązany z Team Cherry. Hollow Knight: Silksong jest własnością Team Cherry.</p>
+  <p>The mods do not replace game files. Their options are in the Mods tab, in the main menu and the pause menu.</p>
+  <p class="linki"><a href="https://github.com/PikselYT/silksong-mody">Installer source</a><a href="https://github.com/PikselYT/silksong-mody/issues">Report a bug</a></p>
+  <p>A fan project, not affiliated with Team Cherry. Hollow Knight: Silksong is the property of Team Cherry.</p>
 </footer>
 <script src="script.js"></script>
 </body>

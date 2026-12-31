@@ -5,6 +5,7 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $praca = Join-Path ([IO.Path]::GetTempPath()) ("silksong-mody-test-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
 $script:bledy = 0
+$env:PIKSELYT_JEZYK = "pl"   # testy nie zależą od języka Windowsa
 function Sprawdz([string]$co, $warunek) { if ($warunek) { Write-Host "  ok    $co" } else { Write-Host "  BŁĄD  $co" -ForegroundColor Red; $script:bledy++ } }
 function Zapisz([string]$p, [string]$t) { New-Item -ItemType Directory -Force (Split-Path -Parent $p) | Out-Null; [IO.File]::WriteAllText($p, $t, (New-Object Text.UTF8Encoding $false)) }
 function Suma([string]$p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() }
@@ -75,9 +76,9 @@ try {
     Sprawdz "paczka z plikiem poza folderem moda: odmowa" ($kod -eq 1 -and -not (Test-Path "$g\obcy-plik.dll") -and (Stan $g) -eq $przed)
     Wydanie $st "0.4.0"
     $g = Gra "C"; $czysta = Stan $g
-    function Okno([string]$nazwa, [string]$zaznacz) {
+    function Okno([string]$nazwa, [string]$zaznacz, [string[]]$reszta = @("-Kliknij")) {
         $plik = "$praca\$nazwa.png"
-        & powershell -NoProfile -STA -ExecutionPolicy Bypass -File "$praca\inst\okno.ps1" -GameDir $g -Katalog "$praca\inst\mody.json" -Paczki "$praca\wydania" -Zrzut $plik -Zaznacz $zaznacz -Kliknij | Out-Null
+        & powershell -NoProfile -STA -ExecutionPolicy Bypass -File "$praca\inst\okno.ps1" -GameDir $g -Katalog "$praca\inst\mody.json" -Paczki "$praca\wydania" -Zrzut $plik -Zaznacz $zaznacz @reszta | Out-Null
         $script:okno = [IO.File]::ReadAllText("$plik.txt")
         if ($Obrazy) { New-Item -ItemType Directory -Force $Obrazy | Out-Null; Copy-Item $plik $Obrazy }
     }
@@ -88,9 +89,22 @@ try {
     Sprawdz "okno: aktualizuje jeden i usuwa drugi" ((Get-Content "$g\BepInEx\plugins\$st\$st.dll") -eq "mod 0.5.0" -and -not (Test-Path "$g\BepInEx\plugins\$pl"))
     Okno "3-usuniecie" "nic"
     Sprawdz "okno: po odznaczeniu wszystkiego gra jest jak na początku" ((Stan $g) -eq $czysta)
+    Okno "4-przelaczone-na-angielski" $st @("-Przelacz", "en")
+    Sprawdz "okno: przełączone na angielski zachowuje zaznaczenie ($okno)" ($okno -eq "Install 1 mod|True|")
+    $env:PIKSELYT_JEZYK = "en"
+    Okno "5-angielski" "$pl,$st"
+    Sprawdz "okno po angielsku: instaluje ($okno)" ($okno -match "^Nothing to change\|False\|Done\. Start the game" -and (Test-Path "$g\BepInEx\plugins\$st\$st.dll"))
+    Wydanie $st "0.6.0"
+    Okno "6-angielski-aktualizacja" "$pl,$st" @()
+    Sprawdz "okno po angielsku: aktualizacja ($okno)" ($okno -eq "Update 1 mod|True|")
+    Okno "7-przelaczone-na-polski" "$pl,$st" @("-Przelacz", "pl")
+    Sprawdz "okno: przełączone na polski ($okno)" ($okno -eq "Zaktualizuj 1 mod|True|")
+    Uruchom $g "-Usun", "$pl,$st"
+    Sprawdz "silnik po angielsku" ($kod -eq 0 -and $wynik -match "Removing: Stats" -and $wynik -match "Done\." -and (Stan $g) -eq $czysta)
+    $env:PIKSELYT_JEZYK = "pl"
     $k.mody[0].repo = "KtosInny/mod"; Zapisz "$praca\inst\mody.json" ($k | ConvertTo-Json -Depth 6)
     Uruchom $g "-Lista"
     Sprawdz "katalog z cudzym repo: odmowa" ($kod -eq 1 -and $wynik -match "błędny wpis")
-} finally { if (Test-Path -LiteralPath $praca) { Remove-Item -LiteralPath $praca -Recurse -Force } }
+} finally { $env:PIKSELYT_JEZYK = ""; if (Test-Path -LiteralPath $praca) { Remove-Item -LiteralPath $praca -Recurse -Force } }
 if ($script:bledy) { Write-Host "Błędów: $script:bledy" -ForegroundColor Red; exit 1 }
 Write-Host "Wszystko działa." -ForegroundColor Green

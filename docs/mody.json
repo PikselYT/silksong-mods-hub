@@ -25,15 +25,23 @@
       "repo": "PikselYT/silksong-po-polsku",
       "skrot": "Cała gra i dodatek Sea of Sorrow po polsku.",
       "opis": "Dialogi, zadania, mapa i menu po polsku. Klawisz F3 przełącza polski i oryginał także w środku rozmowy, a nazwy własne mogą zostać oryginalne.",
+      "jezyk": "pl",
+      "en": {
+        "nazwa": "Polish Translation",
+        "skrot": "The whole game and Sea of Sorrow in Polish.",
+        "opis": "Dialogue, quests, map and menus in Polish. The F3 key switches between Polish and the original even in the middle of a conversation, and proper names can stay original."
+      },
       "strona": "https://pikselyt.github.io/silksong-po-polsku/",
       "zrzuty": [
         {
           "plik": "pl-dialog.jpg",
-          "opis": "Rozmowa z Przewoźniczką po polsku"
+          "opis": "Rozmowa z Przewoźniczką po polsku",
+          "en": "Talking to the Ferry Mistress in Polish"
         },
         {
           "plik": "pl-dodatek.jpg",
-          "opis": "Barman Gurly z dodatku Sea of Sorrow mówi po polsku"
+          "opis": "Barman Gurly z dodatku Sea of Sorrow mówi po polsku",
+          "en": "Gurly, the bartender from Sea of Sorrow, speaking Polish"
         }
       ]
     },
@@ -44,19 +52,29 @@
       "repo": "PikselYT/silksong-statystyki",
       "skrot": "Zdrowie przeciwników i bossów, obrażenia broni i umiejętności.",
       "opis": "Pasek zdrowia nad trafionym wrogiem, szeroki pasek bossa z imieniem i obrażenia w ekwipunku na każdym poziomie ulepszenia. Każdą część włączasz osobno.",
+      "en": {
+        "nazwa": "Stats",
+        "skrot": "Enemy and boss health, weapon and skill damage.",
+        "opis": "A health bar above the enemy you hit, a wide boss bar with its name, and damage in the inventory at every upgrade level. Each part has its own switch."
+      },
       "strona": "",
       "zrzuty": [
         {
           "plik": "st-boss.jpg",
-          "opis": "Pasek zdrowia bossa z imieniem na górze ekranu"
+          "opis": "Pasek zdrowia bossa z imieniem na górze ekranu",
+          "en": "Boss health bar with its name at the top of the screen",
+          "plikEn": "st-boss-en.jpg"
         },
         {
           "plik": "st-cios.jpg",
-          "opis": "Pasek zdrowia nad trafionym przeciwnikiem"
+          "opis": "Pasek zdrowia nad trafionym przeciwnikiem",
+          "en": "Health bar above an enemy that was hit"
         },
         {
           "plik": "st-ekwipunek.jpg",
-          "opis": "Obrażenia Burzy Nici w ekwipunku, na cios i łącznie"
+          "opis": "Obrażenia Burzy Nici w ekwipunku, na cios i łącznie",
+          "en": "Thread Storm damage in the inventory, per hit and total",
+          "plikEn": "st-ekwipunek-en.jpg"
         }
       ]
     }

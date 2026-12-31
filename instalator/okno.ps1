@@ -1,14 +1,14 @@
 ﻿# Okno instalatora modów. Zaznaczone mody są w grze, odznaczone nie: jeden przycisk instaluje, aktualizuje i usuwa.
 param(
     [string]$GameDir = "", [string]$Katalog = "", [string]$Paczki = "",
-    [string]$Zrzut = "", [string]$Zaznacz = "", [switch]$Kliknij   # testy: ustaw pola, kliknij, zapisz obraz okna i zamknij
+    [string]$Zrzut = "", [string]$Zaznacz = "", [string]$Przelacz = "", [switch]$Kliknij   # testy: ustaw pola, kliknij, zapisz obraz okna i zamknij
 )
 . (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "menedzer.ps1") -GameDir $GameDir -Katalog $Katalog -Paczki $Paczki -TylkoFunkcje
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
 
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Mody do Silksonga" Width="640" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Width="640" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
         Background="#050D10" Foreground="#EFE8D6" FontFamily="Segoe UI" FontSize="15">
   <Window.Resources>
     <Style TargetType="Button">
@@ -24,11 +24,17 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
     </Style>
   </Window.Resources>
   <StackPanel Margin="34,26,34,28">
-    <TextBlock Text="Mody do Silksonga" FontFamily="Georgia" FontSize="30"/>
-    <TextBlock Text="Zaznacz, co chcesz mieć w grze. Odznaczony mod zostanie usunięty." Foreground="#C3CFCB" Margin="0,6,0,18" TextWrapping="Wrap"/>
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4,0,0">
+        <RadioButton x:Name="Ang" Content="English" Foreground="#EFE8D6" FontSize="14" Cursor="Hand" VerticalContentAlignment="Center"/>
+        <RadioButton x:Name="Pol" Content="Polski" Foreground="#EFE8D6" FontSize="14" Cursor="Hand" VerticalContentAlignment="Center" Margin="16,0,0,0"/>
+      </StackPanel>
+      <TextBlock x:Name="Tytul" FontFamily="Georgia" FontSize="30"/>
+    </DockPanel>
+    <TextBlock x:Name="Wstep" Foreground="#C3CFCB" Margin="0,6,0,18" TextWrapping="Wrap"/>
     <StackPanel x:Name="Lista"/>
     <DockPanel Margin="0,18,0,0">
-      <Button x:Name="Zmien" DockPanel.Dock="Right" Content="Zmień folder" Padding="14,6" Margin="14,0,0,0"/>
+      <Button x:Name="Zmien" DockPanel.Dock="Right" Padding="14,6" Margin="14,0,0,0"/>
       <TextBlock x:Name="Folder" Foreground="#C3CFCB" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
     </DockPanel>
     <Button x:Name="Zrob" Background="#EFE8D6" Foreground="#050D10" FontWeight="Bold" FontSize="17" Padding="20,12" Margin="0,18,0,0"/>
@@ -37,15 +43,22 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 </Window>
 "@
 $win = [Windows.Markup.XamlReader]::Load((New-Object Xml.XmlNodeReader $xaml))
-$ui = @{}; foreach ($n in "Lista", "Zmien", "Folder", "Zrob", "Stan") { $ui[$n] = $win.FindName($n) }
+$ui = @{}; foreach ($n in "Tytul", "Wstep", "Ang", "Pol", "Lista", "Zmien", "Folder", "Zrob", "Stan") { $ui[$n] = $win.FindName($n) }
 $script:game = $null; $script:rows = @(); $script:busy = $false
 
 function Refresh-Ui { $win.Dispatcher.Invoke([Action] { }, [Windows.Threading.DispatcherPriority]::Background) }
 function Say([string]$t, [string]$color = "#C3CFCB") { $ui.Stan.Text = $t; $ui.Stan.Foreground = $color; Refresh-Ui }
-function Plural([int]$n, [string]$one, [string]$few, [string]$many) {
-    if ($n -eq 1) { return "$n $one" }
-    if (($n % 10) -in 2..4 -and ($n % 100) -notin 12..14) { return "$n $few" }
-    return "$n $many"
+function Count-Mods([int]$n) {
+    if ($n -eq 1) { return "1 mod" }
+    if (-not $Polski) { return "$n mods" }
+    if (($n % 10) -in 2..4 -and ($n % 100) -notin 12..14) { return "$n mody" }
+    return "$n modów"
+}
+
+function Set-Labels {
+    $win.Title = $ui.Tytul.Text = T "Mody do Silksonga" "Silksong Mods"
+    $ui.Wstep.Text = T "Zaznacz, co chcesz mieć w grze. Odznaczony mod zostanie usunięty." "Tick what you want in the game. Unticked mods are removed."
+    $ui.Zmien.Content = T "Zmień folder" "Change folder"
 }
 
 # Co zrobi przycisk przy obecnym zaznaczeniu.
@@ -60,18 +73,22 @@ function Get-Plan {
 function Update-Button {
     $p = Get-Plan
     $t = @()
-    if ($p.Nowe.Count) { $t += "zainstaluj " + (Plural $p.Nowe.Count "mod" "mody" "modów") }
-    if ($p.Aktualizacje.Count) { $t += "zaktualizuj " + (Plural $p.Aktualizacje.Count "mod" "mody" "modów") }
-    if ($p.Usun.Count) { $t += "usuń " + (Plural $p.Usun.Count "mod" "mody" "modów") }
+    if ($p.Nowe.Count) { $t += (T "zainstaluj" "install") + " " + (Count-Mods $p.Nowe.Count) }
+    if ($p.Aktualizacje.Count) { $t += (T "zaktualizuj" "update") + " " + (Count-Mods $p.Aktualizacje.Count) }
+    if ($p.Usun.Count) { $t += (T "usuń" "remove") + " " + (Count-Mods $p.Usun.Count) }
     $s = $t -join ", "
-    $ui.Zrob.Content = if ($s) { $s.Substring(0, 1).ToUpper() + $s.Substring(1) } else { "Nic do zmiany" }
+    $ui.Zrob.Content = if ($s) { $s.Substring(0, 1).ToUpper() + $s.Substring(1) } else { (T "Nic do zmiany" "Nothing to change") }
     $ui.Zrob.IsEnabled = [bool]($s -and $script:game -and -not $script:busy)
 }
 
-function Show-Mods {
-    $ui.Folder.Text = if ($script:game) { "Gra: $script:game" } else { "Nie widzę gry. Wskaż folder z plikiem $($Mod.gra.exe).exe." }
+# -Ponownie: te same dane w innym języku, bez pytania GitHuba i z zachowaniem zaznaczeń.
+function Show-Mods([switch]$Ponownie) {
+    $ui.Folder.Text = if ($script:game) { (T "Gra: $script:game" "Game: $script:game") } else { (T "Nie widzę gry. Wskaż folder z plikiem $($Mod.gra.exe).exe." "Game not found. Choose the folder with $($Mod.gra.exe).exe.") }
+    $before = @{}
+    if ($Ponownie) { foreach ($r in $script:rows) { $before[$r.M.id] = $r } }
     $problem = $null
-    $script:rows = @(foreach ($m in $Mod.mody) {
+    $script:rows = @(foreach ($m in Get-Mods) {
+        if ($before[$m.id]) { $before[$m.id]; continue }
         $have = if ($script:game) { Get-InstalledVersion $script:game $m }
         $rel = $null
         if (-not $problem) { try { $rel = Get-Release $m } catch { $problem = $_.Exception.Message } }
@@ -80,17 +97,17 @@ function Show-Mods {
     $ui.Lista.Children.Clear()
     foreach ($r in $script:rows) {
         $box = New-Object Windows.Controls.CheckBox
-        $box.IsChecked = [bool]$r.Jest
+        $box.IsChecked = if ($before[$r.M.id]) { $r.Box.IsChecked } else { [bool]$r.Jest }
         $box.IsEnabled = [bool]($r.Jest -or $r.Wydanie)
         $box.Foreground = "#EFE8D6"; $box.VerticalContentAlignment = "Top"; $box.Padding = "12,0,0,0"; $box.Cursor = "Hand"
-        [Windows.Automation.AutomationProperties]::SetName($box, $r.M.nazwa)
+        [Windows.Automation.AutomationProperties]::SetName($box, (Get-Text $r.M nazwa))
         $text = New-Object Windows.Controls.StackPanel; $text.Margin = "0,-5,0,0"
-        $state = if ($r.Jest -and $r.Wydanie -and $r.Wydanie.Wersja -gt $r.Jest) { "Masz $($r.Jest), jest nowsza wersja $($r.Wydanie.Wersja)" }
-            elseif ($r.Jest) { "W grze, wersja $($r.Jest)" }
-            elseif ($r.Wydanie) { "Wersja $($r.Wydanie.Wersja)" }
-            elseif ($problem) { "Nie udało się sprawdzić wydania" }
-            else { "Jeszcze bez publicznego wydania" }
-        foreach ($l in @($r.M.nazwa, 19, "#EFE8D6"), @($r.M.skrot, 14, "#C3CFCB"), @($state, 13, "#D8B25A")) {
+        $state = if ($r.Jest -and $r.Wydanie -and $r.Wydanie.Wersja -gt $r.Jest) { (T "Masz $($r.Jest), jest nowsza wersja $($r.Wydanie.Wersja)" "You have $($r.Jest), version $($r.Wydanie.Wersja) is available") }
+            elseif ($r.Jest) { (T "W grze, wersja $($r.Jest)" "Installed, version $($r.Jest)") }
+            elseif ($r.Wydanie) { (T "Wersja $($r.Wydanie.Wersja)" "Version $($r.Wydanie.Wersja)") }
+            elseif ($problem) { (T "Nie udało się sprawdzić wydania" "Could not check for a release") }
+            else { (T "Jeszcze bez publicznego wydania" "No public release yet") }
+        foreach ($l in @((Get-Text $r.M nazwa), 19, "#EFE8D6"), @((Get-Text $r.M skrot), 14, "#C3CFCB"), @($state, 13, "#D8B25A")) {
             $b = New-Object Windows.Controls.TextBlock
             $b.Text = $l[0]; $b.FontSize = $l[1]; $b.Foreground = $l[2]; $b.TextWrapping = "Wrap"; $b.MaxWidth = 510; $b.HorizontalAlignment = "Left"
             [void]$text.Children.Add($b)
@@ -108,26 +125,36 @@ function Show-Mods {
 
 $ui.Zmien.Add_Click({
     $d = New-Object Windows.Forms.FolderBrowserDialog
-    $d.Description = "Wskaż folder gry (ten z plikiem $($Mod.gra.exe).exe)"
+    $d.Description = (T "Wskaż folder gry (ten z plikiem $($Mod.gra.exe).exe)" "Choose the game folder (the one with $($Mod.gra.exe).exe)")
     if ($d.ShowDialog() -ne [Windows.Forms.DialogResult]::OK) { return }
-    if (-not (Test-GameDir $d.SelectedPath)) { Say "W tym folderze nie ma gry $($Mod.gra.nazwa)." "#E89A7A"; return }
+    if (-not (Test-GameDir $d.SelectedPath)) { Say (T "W tym folderze nie ma gry $($Mod.gra.nazwa)." "$($Mod.gra.nazwa) is not in this folder.") "#E89A7A"; return }
     $script:game = $d.SelectedPath
     Say ""; Show-Mods
 })
 
+function Set-Language([bool]$pl) {
+    if ($script:busy -or $pl -eq $Polski) { return }
+    $script:Polski = $pl
+    Say ""; Set-Labels
+    if ($script:rows.Count) { Show-Mods -Ponownie }
+}
+$ui.Ang.IsChecked = -not $Polski; $ui.Pol.IsChecked = [bool]$Polski
+$ui.Ang.Add_Checked({ Set-Language $false }); $ui.Pol.Add_Checked({ Set-Language $true })
+Set-Labels
+
 $apply = {
     $p = Get-Plan
     $script:busy = $true
-    Update-Button; $ui.Zmien.IsEnabled = $false; $ui.Lista.IsEnabled = $false
+    Update-Button; $ui.Zmien.IsEnabled = $ui.Lista.IsEnabled = $ui.Ang.IsEnabled = $ui.Pol.IsEnabled = $false
     $say = { param($t) Say $t }
     $done = $null
     try {
         $in = @($p.Nowe + $p.Aktualizacje | ForEach-Object { $_.M })
         if ($in.Count) { Install-Mods $script:game $in $say }
         if ($p.Usun.Count) { Remove-Mods $script:game @($p.Usun | ForEach-Object { $_.M }) $say }
-        $done = if ($in.Count) { "Gotowe. Uruchom grę: ustawienia modów są w zakładce Mody w menu." } else { "Gotowe. Usunięte razem z ustawieniami." }
+        $done = if ($in.Count) { (T "Gotowe. Uruchom grę: ustawienia modów są w zakładce Mody w menu." "Done. Start the game: mod settings are in the Mods tab of the menu.") } else { (T "Gotowe. Usunięte razem z ustawieniami." "Done. Removed together with their settings.") }
     } catch { $wrong = $_.Exception.Message }
-    $script:busy = $false; $ui.Zmien.IsEnabled = $true; $ui.Lista.IsEnabled = $true
+    $script:busy = $false; $ui.Zmien.IsEnabled = $ui.Lista.IsEnabled = $ui.Ang.IsEnabled = $ui.Pol.IsEnabled = $true
     Show-Mods
     if ($done) { Say $done "#8FD3B0" } else { Say $wrong "#E89A7A" }
 }
@@ -135,14 +162,18 @@ $ui.Zrob.Add_Click($apply)
 
 $win.Add_ContentRendered({
     try {
-        Say "Sprawdzam mody..."
+        $ui.Ang.IsEnabled = $ui.Pol.IsEnabled = $false
+        Say (T "Sprawdzam mody..." "Checking mods...")
+        $checking = $ui.Stan.Text
         $script:Mod = Get-Catalog
         $script:game = try { Find-GameDir } catch { $null }
         Show-Mods
-        if ($ui.Stan.Text -eq "Sprawdzam mody...") { Say "" }
+        if ($ui.Stan.Text -eq $checking) { Say "" }
     } catch { Say $_.Exception.Message "#E89A7A" }
+    $ui.Ang.IsEnabled = $ui.Pol.IsEnabled = $true
     if (-not $Zrzut) { return }
     if ($Zaznacz) { foreach ($r in $script:rows) { $r.Box.IsChecked = ($Zaznacz -split ',') -contains $r.M.folder } ; Update-Button }
+    if ($Przelacz) { $(if ($Przelacz -eq "pl") { $ui.Pol } else { $ui.Ang }).IsChecked = $true }
     if ($Kliknij -and $ui.Zrob.IsEnabled) { & $apply }
     Refresh-Ui; $win.UpdateLayout()
     $root = $win.Content

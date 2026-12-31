@@ -1,4 +1,4 @@
-﻿# Buduje stronę (docs\index.html z listy w docs\mody.json) i instalator release\SilksongMody.exe.
+﻿# Buduje stronę (docs\index.html i docs\pl\index.html z listy w docs\mody.json) i instalator release\SilksongMody.exe.
 # Uruchom: powershell -ExecutionPolicy Bypass -File build.ps1
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -10,26 +10,37 @@ $utf8 = New-Object Text.UTF8Encoding $false
 $K = [IO.File]::ReadAllText("$root\docs\mody.json", [Text.Encoding]::UTF8) | ConvertFrom-Json
 function ConvertTo-Html5([string]$s) { [Web.HttpUtility]::HtmlEncode($s) }
 
-# strona
+# strona: angielska w docs\index.html, polska w docs\pl\index.html. W szablonie [[polski||angielski]] i {{baza}} (ścieżka do docs).
 $grot = '<svg aria-hidden="true"><use href="#grot"/></svg>'
-$lista = foreach ($m in $K.mody) { "      <button class=`"poz`" type=`"button`" data-mod=`"$($m.folder)`">$grot<span>$(ConvertTo-Html5 $m.nazwa)</span>$grot</button>" }
-$mody = foreach ($m in $K.mody) {
-    $z = @($m.zrzuty)
-    foreach ($x in $z) { if (-not (Test-Path "$root\docs\img\$($x.plik)")) { throw "Brakuje zrzutu docs\img\$($x.plik)" } }
-    $mini = for ($i = 0; $i -lt $z.Count; $i++) { "<button type=`"button`" aria-label=`"$(ConvertTo-Html5 $z[$i].opis)`" aria-pressed=`"$(([string]($i -eq 0)).ToLower())`"><img src=`"img/$($z[$i].plik)`" alt=`"`" width=`"112`" height=`"63`"></button>" }
-    $wiecej = if ($m.strona) { $m.strona } else { "https://github.com/$($m.repo)" }
-    @"
-    <article class="mod" id="$($m.folder)" aria-label="$(ConvertTo-Html5 $m.nazwa)">
-      <img class="duzy" src="img/$($z[0].plik)" alt="$(ConvertTo-Html5 $z[0].opis)" width="1600" height="900">
+$szablon = [IO.File]::ReadAllText("$root\strona\szablon.html", [Text.Encoding]::UTF8)
+foreach ($j in "en", "pl") {
+    $baza = if ($j -eq "pl") { "../" } else { "" }
+    $numer = if ($j -eq "pl") { 1 } else { 2 }
+    function Tekst($o, [string]$pole) { ConvertTo-Html5 $(if ($j -eq "en") { $o.en.$pole } else { $o.$pole }) }
+    $kolejne = @($K.mody | Where-Object { -not $_.jezyk -or $_.jezyk -eq $j }) + @($K.mody | Where-Object { $_.jezyk -and $_.jezyk -ne $j })
+    $lista = foreach ($m in $kolejne) { "      <button class=`"poz`" type=`"button`" data-mod=`"$($m.folder)`">$grot<span>$(Tekst $m nazwa)</span>$grot</button>" }
+    $mody = foreach ($m in $kolejne) {
+        $z = @($m.zrzuty | ForEach-Object { [pscustomobject]@{ Plik = $(if ($j -eq "en" -and $_.plikEn) { $_.plikEn } else { $_.plik }); Opis = ConvertTo-Html5 $(if ($j -eq "en") { $_.en } else { $_.opis }) } })
+        foreach ($x in $z) { if (-not $x.Opis -or -not (Test-Path "$root\docs\img\$($x.Plik)")) { throw "Brakuje zrzutu albo opisu: $($x.Plik) ($j)" } }
+        $mini = for ($i = 0; $i -lt $z.Count; $i++) { "<button type=`"button`" aria-label=`"$($z[$i].Opis)`" aria-pressed=`"$(([string]($i -eq 0)).ToLower())`"><img src=`"${baza}img/$($z[$i].Plik)`" alt=`"`" width=`"112`" height=`"63`"></button>" }
+        $wiecej = if ($m.strona) { $m.strona } else { "https://github.com/$($m.repo)" }
+        $link = if ($j -eq "pl") { "Więcej o modzie $(Tekst $m nazwa)" } else { "More about $(Tekst $m nazwa)" }
+        @"
+    <article class="mod" id="$($m.folder)" aria-label="$(Tekst $m nazwa)">
+      <img class="duzy" src="${baza}img/$($z[0].Plik)" alt="$($z[0].Opis)" width="1600" height="900">
       <div class="pod">
-        <div><p>$(ConvertTo-Html5 $m.opis)</p><p><a href="$wiecej">Więcej o modzie $(ConvertTo-Html5 $m.nazwa)</a></p></div>
+        <div><p>$(Tekst $m opis)</p><p><a href="$wiecej">$link</a></p></div>
         <div class="miniatury">$($mini -join '')</div>
       </div>
     </article>
 "@
+    }
+    $html = [regex]::Replace($szablon, '(?s)\[\[(.*?)\|\|(.*?)\]\]', { param($t) $t.Groups[$numer].Value }.GetNewClosure())
+    $html = $html.Replace('{{baza}}', $baza).Replace('<!-- LISTA -->', ($lista -join "`n")).Replace('<!-- MODY -->', ($mody -join "`n"))
+    $cel = if ($j -eq "pl") { "$root\docs\pl" } else { "$root\docs" }
+    New-Item -ItemType Directory -Force $cel | Out-Null
+    [IO.File]::WriteAllText("$cel\index.html", $html.Replace("`r`n", "`n"), $utf8)
 }
-$html = [IO.File]::ReadAllText("$root\strona\szablon.html", [Text.Encoding]::UTF8).Replace('<!-- LISTA -->', ($lista -join "`n")).Replace('<!-- MODY -->', ($mody -join "`n"))
-[IO.File]::WriteAllText("$root\docs\index.html", $html.Replace("`r`n", "`n"), $utf8)
 
 # instalator
 $bep = "$root\build\cache\$($K.bepinex.plik)"

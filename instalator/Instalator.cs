@@ -36,7 +36,8 @@ static class Instalator
         }
         catch (Exception e)
         {
-            MessageBox.Show("Instalator nie mógł się otworzyć.\n\n" + e.Message + "\n\nMody możesz też pobrać osobno ze strony projektu.", "Mody do Silksonga", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            bool polish = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "pl";
+            MessageBox.Show((polish ? "Instalator nie mógł się otworzyć." : "The installer could not open.") + "\n\n" + e.Message + "\n\n" + (polish ? "Mody możesz też pobrać osobno ze strony projektu." : "You can also download the mods separately from the project page."), polish ? "Mody do Silksonga" : "Silksong Mods", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
         finally

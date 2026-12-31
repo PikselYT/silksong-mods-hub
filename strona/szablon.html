@@ -1,26 +1,37 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="[[pl||en]]">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mody do Silksonga</title>
-<meta name="description" content="Mody do Hollow Knight: Silksong w jednym instalatorze: spolszczenie i statystyki. Zaznaczasz, co chcesz mieć w grze.">
+<title>[[Mody do Silksonga||Silksong Mods]]</title>
+<meta name="description" content="[[Mody do Hollow Knight: Silksong w jednym instalatorze: spolszczenie i statystyki. Zaznaczasz, co chcesz mieć w grze.||Mods for Hollow Knight: Silksong in one installer. Tick what you want in the game.]]">
+<link rel="alternate" hreflang="en" href="https://pikselyt.github.io/silksong-mody/">
+<link rel="alternate" hreflang="pl" href="https://pikselyt.github.io/silksong-mody/pl/">
+<script>
+// Pierwsze wejście: polska przeglądarka dostaje polską stronę. Potem liczy się wybór z przełącznika.
+(function () {
+  var here = "[[pl||en]]", saved = null;
+  try { saved = localStorage.getItem("jezyk"); } catch (e) {}
+  if (here === "en" && !saved && /^pl/i.test(navigator.language)) location.replace("pl/" + location.hash);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="{{baza}}style.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="grot" viewBox="0 0 48 24"><path d="M0 12C14 11 22 8 30 1c-1 5 0 8 4 9l14 2-14 2c-4 1-5 4-4 9C22 16 14 13 0 12Z"/></symbol></svg>
 
 <main class="menu">
+  <nav class="jezyki" aria-label="[[Język||Language]]"><a href="[[../||./]]" data-jezyk="en" lang="en"[[|| aria-current="page"]]>English</a><a href="[[./||pl/]]" data-jezyk="pl" lang="pl"[[ aria-current="page"||]]>Polski</a></nav>
   <div class="lewa">
-    <h1>Mody do Silksonga</h1>
-    <p class="lead">Jeden instalator. Zaznaczasz, co chcesz mieć w grze.</p>
-    <div class="lista" role="group" aria-label="Mody">
+    <h1>[[Mody do Silksonga||Silksong Mods]]</h1>
+    <p class="lead">[[Jeden instalator. Zaznaczasz, co chcesz mieć w grze.||One installer. Tick what you want in the game.]]</p>
+    <div class="lista" role="group" aria-label="[[Mody||Mods]]">
 <!-- LISTA -->
     </div>
-    <p class="akcja"><a class="btn" href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">Pobierz instalator</a></p>
-    <p class="drobne">Windows, GOG i Steam, poniżej 1 MB. Mody pobiera dopiero po zaznaczeniu.</p>
+    <p class="akcja"><a class="btn" href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">[[Pobierz instalator||Download installer]]</a></p>
+    <p class="drobne">[[Windows, GOG i Steam, poniżej 1 MB. Mody pobiera dopiero po zaznaczeniu.||Windows, GOG and Steam, under 1 MB. It downloads only the mods you tick.]]</p>
   </div>
   <div class="prawa">
 <!-- MODY -->
@@ -29,22 +40,22 @@
 
 <section class="instalator">
   <div>
-    <h2>Jedno okno do wszystkiego</h2>
+    <h2>[[Jedno okno do wszystkiego||One window for everything]]</h2>
     <dl>
-      <dt>Instalujesz</dt><dd>Zaznacz mody i kliknij przycisk. Instalator sam znajdzie grę.</dd>
-      <dt>Aktualizujesz</dt><dd>Otwórz ten sam plik jeszcze raz. Pokaże, które mody mają nowszą wersję, a ustawienia zostaną.</dd>
-      <dt>Usuwasz</dt><dd>Odznacz mod. Po ostatnim gra wraca do stanu sprzed instalacji.</dd>
+      <dt>[[Instalujesz||Install]]</dt><dd>[[Zaznacz mody i kliknij przycisk. Instalator sam znajdzie grę.||Tick the mods and press the button. The installer finds the game on its own.]]</dd>
+      <dt>[[Aktualizujesz||Update]]</dt><dd>[[Otwórz ten sam plik jeszcze raz. Pokaże, które mody mają nowszą wersję, a ustawienia zostaną.||Open the same file again. It shows which mods have a newer version and keeps your settings.]]</dd>
+      <dt>[[Usuwasz||Remove]]</dt><dd>[[Odznacz mod. Po ostatnim gra wraca do stanu sprzed instalacji.||Untick a mod. After the last one, the game is back to how it was before.]]</dd>
     </dl>
-    <p class="drobne">Przed pierwszym uruchomieniem Windows pokaże niebieskie okno, bo plik nie ma płatnego podpisu: „Więcej informacji”, potem „Uruchom mimo to”. Zamknij wcześniej grę.</p>
+    <p class="drobne">[[Przed pierwszym uruchomieniem Windows pokaże niebieskie okno, bo plik nie ma płatnego podpisu: „Więcej informacji”, potem „Uruchom mimo to”. Zamknij wcześniej grę.||On first launch Windows shows a blue window, because the file has no paid signature: choose “More info”, then “Run anyway”. Close the game first.]]</p>
   </div>
-  <img src="img/okno.png" alt="Okno instalatora z listą modów do zaznaczenia i jednym przyciskiem" width="1251" height="962">
+  <img src="{{baza}}img/okno-[[pl||en]].png" alt="[[Okno instalatora z listą modów do zaznaczenia i jednym przyciskiem||Installer window with a list of mods to tick and a single button]]" width="1251" height="962">
 </section>
 
 <footer>
-  <p>Mody nie podmieniają plików gry. Ich opcje są w grze w zakładce Mody, w menu głównym i w pauzie.</p>
-  <p class="linki"><a href="https://github.com/PikselYT/silksong-mody">Kod instalatora</a><a href="https://github.com/PikselYT/silksong-mody/issues">Zgłoś błąd</a></p>
-  <p>Projekt fanowski, niezwiązany z Team Cherry. Hollow Knight: Silksong jest własnością Team Cherry.</p>
+  <p>[[Mody nie podmieniają plików gry. Ich opcje są w grze w zakładce Mody, w menu głównym i w pauzie.||The mods do not replace game files. Their options are in the Mods tab, in the main menu and the pause menu.]]</p>
+  <p class="linki"><a href="https://github.com/PikselYT/silksong-mody">[[Kod instalatora||Installer source]]</a><a href="https://github.com/PikselYT/silksong-mody/issues">[[Zgłoś błąd||Report a bug]]</a></p>
+  <p>[[Projekt fanowski, niezwiązany z Team Cherry. Hollow Knight: Silksong jest własnością Team Cherry.||A fan project, not affiliated with Team Cherry. Hollow Knight: Silksong is the property of Team Cherry.]]</p>
 </footer>
-<script src="script.js"></script>
+<script src="{{baza}}script.js"></script>
 </body>
 </html>

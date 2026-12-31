@@ -1,28 +1,30 @@
-# Mody do Silksonga
+# Silksong Mods
 
-Jeden instalator do modów PikselYT do Hollow Knight: Silksong. Zaznaczasz, co chcesz mieć w grze, i klikasz jeden przycisk.
+[Polski](README.pl.md)
 
-![Okno instalatora](docs/img/okno.png)
+One installer for PikselYT mods for Hollow Knight: Silksong. Tick what you want in the game and press one button.
 
-- **Instalacja:** zaznacz mody. Instalator sam znajdzie grę i pobierze tylko to, co wybierzesz.
-- **Aktualizacja:** otwórz ten sam plik jeszcze raz. Pokaże, które mody mają nowszą wersję. Ustawienia zostają.
-- **Usuwanie:** odznacz mod. Znika razem ze swoimi ustawieniami. Po ostatnim znika też BepInEx, jeśli wgrał go ten instalator i nie korzystają z niego inne mody.
+![Installer window](docs/img/okno-en.png)
 
-Działa na Windowsie. Mody nie podmieniają plików gry, a ich opcje są w grze w zakładce „Mody”.
+- **Install:** tick the mods. The installer finds the game and downloads only what you choose.
+- **Update:** open the same file again. It shows which mods have a newer version. Your settings stay.
+- **Remove:** untick a mod. It is removed together with its settings. After the last one BepInEx is removed too, if this installer added it and no other mods use it.
 
-## Mody
+Works on Windows. The mods do not replace game files, and their options are in the game, in the "Mods" tab. The installer is in English and Polish.
 
-| Mod | Co robi | Repo |
+## Mods
+
+| Mod | What it does | Repo |
 |---|---|---|
-| Spolszczenie | cała gra i dodatek Sea of Sorrow po polsku | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
-| Statystyki | zdrowie przeciwników i bossów, obrażenia broni i umiejętności | [silksong-statystyki](https://github.com/PikselYT/silksong-statystyki) |
+| Stats | enemy and boss health, weapon and skill damage; in every language of the game and in Polish | [silksong-statystyki](https://github.com/PikselYT/silksong-statystyki) |
+| Polish Translation | the whole game and Sea of Sorrow in Polish | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
 
-## Dla programistów
+## For developers
 
-- `docs/mody.json`: katalog modów, jedyne źródło listy dla strony i instalatora.
-- `instalator/`: `menedzer.ps1` pobiera, sprawdza sumy SHA-256, instaluje i usuwa; `okno.ps1` to okno; `Instalator.cs` pakuje całość w `.exe`.
-- `strona/szablon.html`: wzór strony. `docs/index.html` powstaje z niego przy budowaniu.
-- `build.ps1`: buduje stronę i `release/SilksongMody.exe`.
-- `testy/menedzer.ps1`: instalacja, aktualizacja i usuwanie na atrapie gry.
+- `docs/mody.json`: the mod catalogue, the only source of the list for the page and the installer.
+- `instalator/`: `menedzer.ps1` downloads, checks SHA-256 sums, installs and removes; `okno.ps1` is the window; `Instalator.cs` packs it all into an `.exe`.
+- `strona/szablon.html`: page template with `[[Polish||English]]` texts. The build makes `docs/index.html` (English) and `docs/pl/index.html` (Polish) from it.
+- `build.ps1`: builds the page and `release/SilksongMody.exe`.
+- `testy/menedzer.ps1`: install, update and remove on a dummy game.
 
-Projekt fanowski, niezwiązany z Team Cherry.
+A fan project, not affiliated with Team Cherry.
