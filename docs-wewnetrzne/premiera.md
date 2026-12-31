@@ -7,12 +7,14 @@ Polecenia są dla PowerShella, uruchamiane w folderze, w którym leżą obok sie
 | Kolejność | Repo | Gałąź do wydania | Stan dziś |
 |---|---|---|---|
 | 1 | silksong-stats | `strona` | prywatne na GitHubie |
-| 2 | silksong-qol | `strona` | tylko lokalnie, wymaga nowej historii |
-| 3 | silksong-boss-rematch | `wybor-po-awatarach`, potwierdź | tylko lokalnie, bez wydania |
-| 4 | silksong-mody | `premiera` | tylko lokalnie |
+| 2 | silksong-qol | `publiczna` | prywatne na GitHubie, z nową historią (31.12.2026) |
+| 3 | silksong-boss-rematch | `wybor-po-awatarach` | prywatne na GitHubie, bez wydania |
+| 4 | silksong-mody | `premiera` | prywatne na GitHubie |
 | 5 | silksong-po-polsku | `strona-2.2` | publiczne, na żywo 2.1.4 |
 
 Dlaczego tak: instalator pobiera mody z ich wydań, więc wydania muszą istnieć przed nim. Strona spolszczenia już ma ruch i linkuje do wszystkich pozostałych, więc zmienia się na końcu.
+
+Repo z kroków 2, 3 i 4 już istnieją jako prywatne, więc pomiń tam `New-CzystaKopia` i `gh repo create`, a nowsze zmiany wypchnij: `git -C <repo> push origin <gałąź>:main`. W `silksong-qol` wypychaj tylko gałąź `publiczna`; starsze gałęzie mają w historii ścieżkę z komputera.
 
 ## 0. Przygotowanie
 
