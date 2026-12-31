@@ -19,7 +19,7 @@ Działa na Windowsie. Mody nie podmieniają plików gry, a ich opcje są w grze 
 | [Spolszczenie](https://pikselyt.github.io/silksong-po-polsku/) | cała gra i dodatek Sea of Sorrow po polsku | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
 | [Statystyki](https://pikselyt.github.io/silksong-stats/pl/) | zdrowie przeciwników i bossów, obrażenia broni i umiejętności | [silksong-stats](https://github.com/PikselYT/silksong-stats) |
 | [Wygoda](https://pikselyt.github.io/silksong-qol/pl/) | powrót do ławki, zestawy narzędzi, szybkie dialogi, szybszy początek, znaki na mapie | [silksong-qol](https://github.com/PikselYT/silksong-qol) |
-| [Walki z bossami](https://pikselyt.github.io/silksong-boss-rematch/pl/) (w przygotowaniu) | powtórka walki z pokonanym bossem: czas, walka bez trafienia, zdrowie i obrażenia bossa do wyboru | [silksong-boss-rematch](https://github.com/PikselYT/silksong-boss-rematch) |
+| [Walki z bossami](https://pikselyt.github.io/silksong-boss-rematch/pl/) | powtórka walki z pokonanym bossem: czas, walka bez trafienia, zdrowie i obrażenia bossa do wyboru | [silksong-boss-rematch](https://github.com/PikselYT/silksong-boss-rematch) |
 
 Mody są sprawdzane na wersji GOG 1.1.33502. Instalator szuka też gry ze Steama, ale tego jeszcze nie sprawdzono.
 

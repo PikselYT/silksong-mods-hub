@@ -19,7 +19,7 @@ Works on Windows. The mods do not replace game files, and their options are in t
 | [Stats](https://pikselyt.github.io/silksong-stats/) | enemy and boss health, weapon and skill damage | [silksong-stats](https://github.com/PikselYT/silksong-stats) |
 | [Quality of Life](https://pikselyt.github.io/silksong-qol/) | Return to Bench, tool loadouts, fast dialogue, a quicker beginning, map marks | [silksong-qol](https://github.com/PikselYT/silksong-qol) |
 | [Polish Translation](https://pikselyt.github.io/silksong-po-polsku/) | the whole game and Sea of Sorrow in Polish | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
-| [Boss Rematch](https://pikselyt.github.io/silksong-boss-rematch/) (coming soon) | fight a beaten boss again, with a timer, a no-hit check, and boss health and damage to choose | [silksong-boss-rematch](https://github.com/PikselYT/silksong-boss-rematch) |
+| [Boss Rematch](https://pikselyt.github.io/silksong-boss-rematch/) | fight a beaten boss again, with a timer, a no-hit check, and boss health and damage to choose | [silksong-boss-rematch](https://github.com/PikselYT/silksong-boss-rematch) |
 
 Stats, Quality of Life and Boss Rematch follow the language of the game. The mods are tested on the GOG version 1.1.33502. The installer also looks for the Steam version, but that has not been tested yet.
 

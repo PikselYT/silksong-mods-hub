@@ -118,7 +118,6 @@
       "nazwa": "Walki z bossami",
       "folder": "SilksongBosses",
       "repo": "PikselYT/silksong-boss-rematch",
-      "zapowiedz": true,
       "skrot": "Powtórka walki z pokonanym bossem, na czas albo bez trafienia.",
       "opis": "Na ławce wybierasz portret pokonanego bossa i od razu stajesz na jego arenie. Są 43 walki ze wszystkich trzech aktów. Mod mierzy czas i zapisuje rekordy, a w walce bez trafienia pierwszy cios kończy próbę. Bossowi możesz też dodać zdrowia i obrażeń.",
       "en": {

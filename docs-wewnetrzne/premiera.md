@@ -1,5 +1,7 @@
 # Premiera modów: kolejność kroków
 
+**Premiera odbyła się 31.12.2026:** wszystkie pięć repo jest publicznych i ma wydania (Statystyki 0.3.0, Wygoda 0.2.0, Walki 0.1.0, Spolszczenie 2.2.0, instalator 1.0.0). Ten plik zostaje jako wzór kolejności, przy kłopotach patrz „Gdy coś pójdzie nie tak”.
+
 Kroki oznaczone **[ZGODA]** wychodzą na zewnątrz albo trudno je cofnąć. Robi je właściciel albo ktoś po jego wyraźnej zgodzie na ten konkretny krok. Reszta to sprawdzanie na własnym komputerze.
 
 Polecenia są dla PowerShella, uruchamiane w folderze, w którym leżą obok siebie wszystkie repo (`silksong-mods-hub`, `silksong-stats`, `silksong-qol`, `silksong-boss-rematch`, `silksong-po-polsku`). Całość najlepiej zrobić za jednym razem, bo strony linkują do siebie nawzajem.
