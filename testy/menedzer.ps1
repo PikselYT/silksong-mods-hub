@@ -42,7 +42,7 @@ try {
     $k = [IO.File]::ReadAllText("$root\docs\mody.json") | ConvertFrom-Json
     $k.bepinex.plik = "bep.zip"; $k.bepinex.sha256 = Suma "$praca\inst\bep.zip"
     Zapisz "$praca\inst\mody.json" ($k | ConvertTo-Json -Depth 6)
-    $pl, $st = "SilksongPL", "SilksongStatystyki"
+    $pl, $st = "SilksongPL", "SilksongStats"
 
     $g = Gra "A"; $czysta = Stan $g
     Uruchom $g "-Lista"

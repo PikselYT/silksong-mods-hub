@@ -17,7 +17,7 @@ Działa na Windowsie. Mody nie podmieniają plików gry, a ich opcje są w grze 
 | Mod | Co robi | Repo |
 |---|---|---|
 | Spolszczenie | cała gra i dodatek Sea of Sorrow po polsku | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
-| Statystyki | zdrowie przeciwników i bossów, obrażenia broni i umiejętności | [silksong-statystyki](https://github.com/PikselYT/silksong-statystyki) |
+| Statystyki | zdrowie przeciwników i bossów, obrażenia broni i umiejętności | [silksong-stats](https://github.com/PikselYT/silksong-stats) |
 
 ## Dla programistów
 

@@ -48,8 +48,8 @@
     {
       "id": "pikselyt.silksong.stats",
       "nazwa": "Statystyki",
-      "folder": "SilksongStatystyki",
-      "repo": "PikselYT/silksong-statystyki",
+      "folder": "SilksongStats",
+      "repo": "PikselYT/silksong-stats",
       "skrot": "Zdrowie przeciwników i bossów, obrażenia broni i umiejętności.",
       "opis": "Pasek zdrowia nad trafionym wrogiem, szeroki pasek bossa z imieniem i obrażenia w ekwipunku na każdym poziomie ulepszenia. Każdą część włączasz osobno.",
       "en": {

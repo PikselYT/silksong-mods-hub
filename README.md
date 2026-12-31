@@ -16,7 +16,7 @@ Works on Windows. The mods do not replace game files, and their options are in t
 
 | Mod | What it does | Repo |
 |---|---|---|
-| Stats | enemy and boss health, weapon and skill damage; in every language of the game and in Polish | [silksong-statystyki](https://github.com/PikselYT/silksong-statystyki) |
+| Stats | enemy and boss health, weapon and skill damage; in every language of the game and in Polish | [silksong-stats](https://github.com/PikselYT/silksong-stats) |
 | Polish Translation | the whole game and Sea of Sorrow in Polish | [silksong-po-polsku](https://github.com/PikselYT/silksong-po-polsku) |
 
 ## For developers
