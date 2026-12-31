@@ -1,8 +1,8 @@
 # Silksong Mods
 
-[Polski](README.pl.md) | [Website](https://pikselyt.github.io/silksong-mody/)
+[Polski](README.pl.md) | [Website](https://pikselyt.github.io/silksong-mods-hub/)
 
-One installer for PikselYT mods for Hollow Knight: Silksong. [Download it](https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe), tick what you want in the game and press one button.
+One installer for PikselYT mods for Hollow Knight: Silksong. [Download it](https://github.com/PikselYT/silksong-mods-hub/releases/latest/download/SilksongModsHub.exe), tick what you want in the game and press one button.
 
 ![Installer window](docs/img/okno-en.png)
 
@@ -28,7 +28,7 @@ Stats, Quality of Life and Boss Rematch follow the language of the game. The mod
 - `docs/mody.json`: the mod catalogue, the only source of the list for the page and the installer.
 - `instalator/`: `menedzer.ps1` downloads, checks SHA-256 sums, installs and removes; `okno.ps1` is the window; `Instalator.cs` packs it all into an `.exe`.
 - `strona/szablon.html`: page template with `[[Polish||English]]` texts. The build makes `docs/index.html` (English) and `docs/pl/index.html` (Polish) from it.
-- `build.ps1`: builds the page and `release/SilksongMody.exe`.
+- `build.ps1`: builds the page and `release/SilksongModsHub.exe`.
 - `testy/menedzer.ps1`: install, update, remove and failures (no internet, a broken download, the game running, no game found) on a dummy game.
 
 ## Authors

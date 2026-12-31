@@ -2,14 +2,14 @@
 
 Kroki oznaczone **[ZGODA]** wychodzą na zewnątrz albo trudno je cofnąć. Robi je właściciel albo ktoś po jego wyraźnej zgodzie na ten konkretny krok. Reszta to sprawdzanie na własnym komputerze.
 
-Polecenia są dla PowerShella, uruchamiane w folderze, w którym leżą obok siebie wszystkie repo (`silksong-mody`, `silksong-stats`, `silksong-qol`, `silksong-boss-rematch`, `silksong-po-polsku`). Całość najlepiej zrobić za jednym razem, bo strony linkują do siebie nawzajem.
+Polecenia są dla PowerShella, uruchamiane w folderze, w którym leżą obok siebie wszystkie repo (`silksong-mods-hub`, `silksong-stats`, `silksong-qol`, `silksong-boss-rematch`, `silksong-po-polsku`). Całość najlepiej zrobić za jednym razem, bo strony linkują do siebie nawzajem.
 
 | Kolejność | Repo | Gałąź do wydania | Stan dziś |
 |---|---|---|---|
 | 1 | silksong-stats | `strona` | prywatne na GitHubie |
 | 2 | silksong-qol | `publiczna` | prywatne na GitHubie, z nową historią (31.12.2026) |
 | 3 | silksong-boss-rematch | `wybor-po-awatarach` | prywatne na GitHubie, bez wydania |
-| 4 | silksong-mody | `premiera` | prywatne na GitHubie |
+| 4 | silksong-mods-hub | `premiera` | prywatne na GitHubie |
 | 5 | silksong-po-polsku | `strona-2.2` | publiczne, na żywo 2.1.4 |
 
 Dlaczego tak: instalator pobiera mody z ich wydań, więc wydania muszą istnieć przed nim. Strona spolszczenia już ma ruch i linkuje do wszystkich pozostałych, więc zmienia się na końcu.
@@ -88,7 +88,7 @@ Kontrola przed pierwszym wypchnięciem:
 - [ ] `Test-Historia` dla każdego z pięciu repo. Autorem wszędzie ma być PikselYT z adresem `noreply`. Oczekiwany wyjątek: `silksong-qol` ma w historii usunięty plik `.pyc` ze ścieżką z komputera, dlatego idzie z nową historią (krok 2).
 - [ ] W każdym repo `git status` jest czysty, a gałąź z tabeli zawiera wszystko, co ma wyjść.
 - [ ] `release\` każdego moda jest zbudowany po ostatniej zmianie w `src`, `menu` i `installer`. Jeśli nie: `build.ps1` w tym repo i jego testy z README.
-- [ ] `silksong-mody`: `build.ps1`, potem `testy\menedzer.ps1`. Ma się skończyć napisem „Wszystko działa”.
+- [ ] `silksong-mods-hub`: `build.ps1`, potem `testy\menedzer.ps1`. Ma się skończyć napisem „Wszystko działa”.
 - [ ] Lista kontrolna wydania (skill `mody-do-gier`) dla spolszczenia, Statystyk i Wygody odhaczona.
 - [ ] Zrzuty Walk z bossami na stronach pokazują obecny wygląd moda.
 - [ ] Strony obejrzane lokalnie, po angielsku i po polsku, na szerokim ekranie i na telefonie.
@@ -151,15 +151,15 @@ Jeśli właściciel nie chce jeszcze pokazywać tego repo: pomiń krok, usuń li
 
 - [ ] **[ZGODA]** Repo i Pages. Tu strona leży w folderze `docs`, więc bez gałęzi `gh-pages`:
   ```powershell
-  gh repo create "$konto/silksong-mody" --private --description "Silksong mods and one installer for all of them" --homepage "https://pikselyt.github.io/silksong-mody/"
-  git -C silksong-mody remote add origin "https://github.com/$konto/silksong-mody.git"
-  git -C silksong-mody push origin premiera:main
-  gh repo edit "$konto/silksong-mody" --visibility public --accept-visibility-change-consequences
-  gh api -X POST "repos/$konto/silksong-mody/pages" -f "source[branch]=main" -f "source[path]=/docs" --silent
+  gh repo create "$konto/silksong-mods-hub" --private --description "Silksong mods and one installer for all of them" --homepage "https://pikselyt.github.io/silksong-mods-hub/"
+  git -C silksong-mods-hub remote add origin "https://github.com/$konto/silksong-mods-hub.git"
+  git -C silksong-mods-hub push origin premiera:main
+  gh repo edit "$konto/silksong-mods-hub" --visibility public --accept-visibility-change-consequences
+  gh api -X POST "repos/$konto/silksong-mods-hub/pages" -f "source[branch]=main" -f "source[path]=/docs" --silent
   ```
 - [ ] Po kilku minutach katalog odpowiada:
   ```powershell
-  (Invoke-RestMethod "https://pikselyt.github.io/silksong-mody/mody.json").mody.folder
+  (Invoke-RestMethod "https://pikselyt.github.io/silksong-mods-hub/mody.json").mody.folder
   ```
 
 ## 5. Spolszczenie 2.2.0, na razie bez strony
@@ -175,11 +175,11 @@ Jeśli właściciel nie chce jeszcze pokazywać tego repo: pomiń krok, usuń li
 
 - [ ] Instalator widzi prawdziwe wydania. Lista ma pokazać wersje przy trzech modach i „w przygotowaniu” przy walkach:
   ```powershell
-  powershell -ExecutionPolicy Bypass -File silksong-mody\instalator\menedzer.ps1 -Lista -Katalog silksong-mody\docs\mody.json
+  powershell -ExecutionPolicy Bypass -File silksong-mods-hub\instalator\menedzer.ps1 -Lista -Katalog silksong-mods-hub\docs\mody.json
   ```
 - [ ] **[ZGODA]** Wydanie:
   ```powershell
-  gh release create v1.0.0 silksong-mody\release\SilksongMody.exe silksong-mody\release\SHA256SUMS.txt --repo "$konto/silksong-mody" --target main --title "Silksong Mods 1.0.0" --notes "One installer for all mods. / Jeden instalator do wszystkich modów." --latest
+  gh release create v1.0.0 silksong-mods-hub\release\SilksongModsHub.exe silksong-mods-hub\release\SHA256SUMS.txt --repo "$konto/silksong-mods-hub" --target main --title "Silksong Mods 1.0.0" --notes "One installer for all mods. / Jeden instalator do wszystkich modów." --latest
   ```
 
 ## 7. Strona spolszczenia
@@ -192,8 +192,8 @@ Pages potrzebuje kilku minut, a przeglądarka pamięta stary plik do 10 minut.
 
 - [ ] Wszystkie adresy odpowiadają kodem 200:
   ```powershell
-  $adresy = foreach ($r in "silksong-mody", "silksong-stats", "silksong-qol", "silksong-boss-rematch") { "https://pikselyt.github.io/$r/"; "https://pikselyt.github.io/$r/pl/" }
-  $adresy += "https://pikselyt.github.io/silksong-po-polsku/", "https://pikselyt.github.io/silksong-mody/mody.json", "https://pikselyt.github.io/silksong-mody/img/og-en.jpg", "https://github.com/$konto/silksong-mody/releases/latest/download/SilksongMody.exe"
+  $adresy = foreach ($r in "silksong-mods-hub", "silksong-stats", "silksong-qol", "silksong-boss-rematch") { "https://pikselyt.github.io/$r/"; "https://pikselyt.github.io/$r/pl/" }
+  $adresy += "https://pikselyt.github.io/silksong-po-polsku/", "https://pikselyt.github.io/silksong-mods-hub/mody.json", "https://pikselyt.github.io/silksong-mods-hub/img/og-en.jpg", "https://github.com/$konto/silksong-mods-hub/releases/latest/download/SilksongModsHub.exe"
   $adresy += foreach ($r in "silksong-stats", "silksong-qol", "silksong-po-polsku") { "https://github.com/$konto/$r/releases/latest/download/SHA256SUMS.txt" }
   foreach ($a in $adresy) { $kod = try { (Invoke-WebRequest $a -Method Head -UseBasicParsing).StatusCode } catch { $_.Exception.Message }; "$kod  $a" }
   ```
@@ -213,9 +213,9 @@ Zacznij od najmniejszego kroku. Wszystkie wymagają zgody, bo widzą je gracze.
 | Jeden mod psuje grę | W `docs/mody.json` dopisz przy nim `"zapowiedz": true`, uruchom `build.ps1`, wypchnij. Instalator czyta tę listę ze strony, więc po kilku minutach przestaje go proponować, bez nowej wersji programu. Kto ma mod, może go w instalatorze odznaczyć. |
 | Zła nowa wersja, poprzednia była dobra | `gh release edit v<poprzednia> --repo "$konto/<repo>" --latest`. Nowi gracze dostaną starszą wersję. Kto ma już nowszą, zostaje przy niej, więc wydaj też poprawkę z wyższym numerem. |
 | Wydanie ma złe pliki | Usuń je i zrób jeszcze raz: `gh release delete v<wersja> --repo "$konto/<repo>" --cleanup-tag`. Nie podmieniaj plików pod tym samym numerem, jeśli ktoś mógł je pobrać. |
-| Błąd w instalatorze | `gh release delete v1.0.0 --repo "$konto/silksong-mody" --cleanup-tag`. Przycisk na stronie przestaje działać, ale każdy mod nadal ma własny instalator na swojej stronie. |
+| Błąd w instalatorze | `gh release delete v1.0.0 --repo "$konto/silksong-mods-hub" --cleanup-tag`. Przycisk na stronie przestaje działać, ale każdy mod nadal ma własny instalator na swojej stronie. |
 | Zła strona moda | W folderze `%TEMP%\<repo>-pages`: `git revert --no-edit HEAD`, potem `git push origin gh-pages`. Dla spolszczenia wraca tak strona sprzed premiery. |
-| Zła strona zbiorcza | `git revert` na `main` w `silksong-mody` i wypchnięcie. Wyłączenie całkiem: `gh api -X DELETE "repos/$konto/silksong-mody/pages"`. Instalator użyje wtedy listy dołączonej do pliku. |
+| Zła strona zbiorcza | `git revert` na `main` w `silksong-mods-hub` i wypchnięcie. Wyłączenie całkiem: `gh api -X DELETE "repos/$konto/silksong-mods-hub/pages"`. Instalator użyje wtedy listy dołączonej do pliku. |
 | W repo widać coś prywatnego | `gh repo edit "$konto/<repo>" --visibility private --accept-visibility-change-consequences` i dopiero potem naprawianie historii. Uznaj, że ktoś mógł to już skopiować. |
 
 ## Gdy Walki z bossami będą gotowe

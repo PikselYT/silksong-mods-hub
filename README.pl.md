@@ -1,8 +1,8 @@
 # Mody do Silksonga
 
-[English](README.md) | [Strona](https://pikselyt.github.io/silksong-mody/pl/)
+[English](README.md) | [Strona](https://pikselyt.github.io/silksong-mods-hub/pl/)
 
-Jeden instalator do modów PikselYT do Hollow Knight: Silksong. [Pobierz go](https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe), zaznacz, co chcesz mieć w grze, i kliknij jeden przycisk.
+Jeden instalator do modów PikselYT do Hollow Knight: Silksong. [Pobierz go](https://github.com/PikselYT/silksong-mods-hub/releases/latest/download/SilksongModsHub.exe), zaznacz, co chcesz mieć w grze, i kliknij jeden przycisk.
 
 ![Okno instalatora](docs/img/okno-pl.png)
 
@@ -28,7 +28,7 @@ Mody są sprawdzane na wersji GOG 1.1.33502. Instalator szuka też gry ze Steama
 - `docs/mody.json`: katalog modów, jedyne źródło listy dla strony i instalatora.
 - `instalator/`: `menedzer.ps1` pobiera, sprawdza sumy SHA-256, instaluje i usuwa; `okno.ps1` to okno; `Instalator.cs` pakuje całość w `.exe`.
 - `strona/szablon.html`: wzór strony z tekstami `[[polski||angielski]]`. Przy budowaniu powstają z niego `docs/index.html` (po angielsku) i `docs/pl/index.html` (po polsku).
-- `build.ps1`: buduje stronę i `release/SilksongMody.exe`.
+- `build.ps1`: buduje stronę i `release/SilksongModsHub.exe`.
 - `testy/menedzer.ps1`: instalacja, aktualizacja, usuwanie i awarie (brak internetu, uszkodzone pobieranie, uruchomiona gra, brak gry) na atrapie gry.
 
 ## Autorzy

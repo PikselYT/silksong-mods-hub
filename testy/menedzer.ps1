@@ -4,7 +4,7 @@ param([string]$Obrazy = "")   # folder na zrzuty okna
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$praca = Join-Path ([IO.Path]::GetTempPath()) ("silksong-mody-test-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
+$praca = Join-Path ([IO.Path]::GetTempPath()) ("silksong-mods-hub-test-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
 $script:bledy = 0
 $exeGry = "Atrapa Silksonga"
 $env:PIKSELYT_JEZYK = "pl"   # testy nie zależą od języka Windowsa

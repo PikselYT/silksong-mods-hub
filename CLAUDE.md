@@ -1,4 +1,4 @@
-# silksong-mody
+# silksong-mods-hub
 
 Katalog, strona i wspólny instalator modów do Silksonga. Kodu modów tu nie ma: każdy ma własne repo i wydania.
 

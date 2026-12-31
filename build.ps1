@@ -1,4 +1,4 @@
-﻿# Buduje stronę (docs\index.html i docs\pl\index.html z listy w docs\mody.json) i instalator release\SilksongMody.exe.
+﻿# Buduje stronę (docs\index.html i docs\pl\index.html z listy w docs\mody.json) i instalator release\SilksongModsHub.exe.
 # Uruchom: powershell -ExecutionPolicy Bypass -File build.ps1
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -64,10 +64,10 @@ foreach ($f in "$root\instalator\wspolne.ps1", "$root\instalator\menedzer.ps1", 
     [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $f, (Split-Path -Leaf $f))
 }
 $z.Dispose()
-$exe = "$root\release\SilksongMody.exe"
+$exe = "$root\release\SilksongModsHub.exe"
 $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 & $csc /nologo /target:winexe /optimize+ /codepage:65001 "/win32icon:$root\instalator\ikona.ico" "/out:$exe" "/resource:$zip,paczka.zip" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Windows.Forms.dll "$root\instalator\Instalator.cs"
 if ($LASTEXITCODE -ne 0) { throw "kompilacja instalatora nie powiodła się" }
-$suma = "{0} *SilksongMody.exe" -f (Get-Sha256 $exe)
+$suma = "{0} *SilksongModsHub.exe" -f (Get-Sha256 $exe)
 [IO.File]::WriteAllText("$root\release\SHA256SUMS.txt", "$suma`n", $utf8)
 "$suma ({0:N0} KB)" -f ((Get-Item $exe).Length / 1KB)

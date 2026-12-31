@@ -18,7 +18,7 @@ static class Instalator
     [STAThread]
     static int Main(string[] args)
     {
-        string dir = Path.Combine(Path.GetTempPath(), "silksong-mody-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+        string dir = Path.Combine(Path.GetTempPath(), "silksong-mods-hub-" + Guid.NewGuid().ToString("N").Substring(0, 8));
         try
         {
             Directory.CreateDirectory(dir);

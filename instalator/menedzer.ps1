@@ -15,8 +15,8 @@ $NoPause = $true
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $Here "wspolne.ps1")
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$Agent = @{ "User-Agent" = "silksong-mody" }
-$KatalogAdres = if ($Serwer) { "$Serwer/mody.json" } else { "https://pikselyt.github.io/silksong-mody/mody.json" }
+$Agent = @{ "User-Agent" = "silksong-mods-hub" }
+$KatalogAdres = if ($Serwer) { "$Serwer/mody.json" } else { "https://pikselyt.github.io/silksong-mods-hub/mody.json" }
 $WydaniaAdres = if ($Serwer) { $Serwer } else { "https://github.com" }
 
 # Zastępuje wersję z wspolne.ps1: błąd ma wrócić do okna, a nie zamknąć program.
@@ -129,7 +129,7 @@ function Install-BepInEx([string]$game) {
 function Install-Mods([string]$game, $mods, [scriptblock]$say = { param($t) Write-Host $t }) {
     Assert-GameClosed
     if (Test-Path -LiteralPath (Join-Path $game "GameAssembly.dll")) { throw (T "Ta wersja gry używa IL2CPP, a mody działają tylko z wersją Mono." "This version of the game uses IL2CPP, and the mods only work with the Mono version.") }
-    $work = Join-Path ([IO.Path]::GetTempPath()) ("silksong-mody-" + [Guid]::NewGuid().ToString("N"))
+    $work = Join-Path ([IO.Path]::GetTempPath()) ("silksong-mods-hub-" + [Guid]::NewGuid().ToString("N"))
     try {
         $ready = @(foreach ($m in $mods) {
             & $say "$(T "Pobieram" "Downloading"): $(Get-Text $m nazwa)"
